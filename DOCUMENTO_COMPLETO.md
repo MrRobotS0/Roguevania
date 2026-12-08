@@ -2070,3 +2070,17 @@ shader (os novos compilam na carga da fase, atrás da cortina; pior quadro ao en
 
 **Testes:** 91 (entrou `_visual_pass`: tabela de níveis, pilhas de todos os ícones, adereços dentro
 do atlas, parede de fundo, folha branca e tingida pelo atalho nativo).
+
+## 43. Site novo: menu único, loja, conta, wiki e painel (08/12/2026)
+
+Antes cada página tinha um visual e quase nenhuma tinha menu. O que vale daqui em diante:
+
+- **Topo e rodapé:** só em `site/topo.js` e `site/topo.css`. Cada página põe `<script src="topo.js" data-pagina="...">` logo depois do `<body>`. Os textos vêm nos dois idiomas e o CSS mostra um conforme `<html lang>`. No GitHub Pages (sem API) os links de loja, ranking e conta vão para o moksha.com.br. `Topo.me` é a resposta de `/api/me`: as páginas não perguntam de novo.
+- **Fontes:** Silkscreen em títulos e botões; Chakra Petch nos textos das páginas internas e da wiki; Pixelify Sans só na landing.
+- **Loja:** uma vitrine por tipo (`loja.html#mantos`) e a ficha de cada item (`loja.html#item=manto:aurora`), com as cores de verdade de cada manto. Quem já tem parte de um pacote vê o aviso e quanto custa comprar só o que falta; o preço não muda. Preços e catálogo continuam só em `server.js`.
+- **Desistir do pagamento:** o `cancel_url` do Stripe leva `&cancelado=1`; a página chama `/api/loja/cancelar`, que fecha a sessão no Stripe. Se a pessoa já pagou em outra aba, vale o pagamento; Pix gerado e não pago continua esperando.
+- **Conta:** abas Resumo, Compras, Segurança, Seus dados e Ajuda. Os endereços antigos `#feedback` (usado pelo jogo), `#trocar` e `#excluir` continuam valendo.
+- **Wiki:** cada arma, habilidade, criatura, guardião e aparência tem endereço (`wiki.html#i-espada_rei`) e botão de copiar. O gerador para se houver endereço repetido ou link para ficha que não existe.
+- **Painel (`admin.html`):** vendas com os reembolsos pedidos no topo, dar item de presente e procurar conta.
+- **Armadilha:** `form.elements.item` é um método do navegador, não o campo chamado `item`. Usar `querySelector`.
+- **Publicar:** as páginas novas precisam da API nova. Usar `tools/publicar.py` inteiro, nunca só `--so-site`, na primeira vez.

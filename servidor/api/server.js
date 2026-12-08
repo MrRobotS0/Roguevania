@@ -514,6 +514,8 @@ routes["POST /api/excluir-conta"] = async (req, res) => {
   if (limited("exc:" + u.id, 5, 60 * 60_000)) return fail(res, 429, "muitas_tentativas");
   const { rows } = await pool.query(`SELECT pass_hash FROM users WHERE id = $1`, [u.id]);
   if (!(await checkPassword(String(b.senha || ""), rows[0].pass_hash))) return fail(res, 401, "senha_atual_errada");
+  // o pedido fica (registro financeiro), mas sem o texto que a pessoa escreveu
+  await pool.query(`UPDATE purchases SET refund_reason = NULL WHERE user_id = $1`, [u.id]);
   await pool.query(`DELETE FROM users WHERE id = $1`, [u.id]);
   console.log(`[conta excluída] id ${u.id}`);
   send(res, 200, { ok: true }, { "Set-Cookie": sessionCookie("", 0) });
@@ -1030,7 +1032,7 @@ routes["GET /api/admin/vendas"] = async (req, res) => {
       p.gw_payment AS pagamento, p.refund_asked_at AS reembolso_em, p.refund_reason AS motivo
       FROM purchases p LEFT JOIN characters c USING (user_id) ORDER BY (p.refund_asked_at IS NOT NULL AND p.status = 'aprovado') DESC, p.id DESC LIMIT 100`);
   const { rows: [tot] } = await pool.query(`SELECT coalesce(sum(amount_cents), 0)::int AS centavos, count(*)::int AS pedidos
-      FROM purchases WHERE status = 'aprovado'`);
+      FROM purchases WHERE status = 'aprovado' AND amount_cents > 0`);
   send(res, 200, { total: tot, pedidos: rows });
 };
 
