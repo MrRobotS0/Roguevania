@@ -1,0 +1,210 @@
+{
+ "abissal": [
+  {
+   "cor": "#14284a",
+   "en": "Original",
+   "img": "abissal",
+   "pt": "Original"
+  },
+  {
+   "cor": "#0a0a14",
+   "en": "Trench",
+   "img": "abissal-fossa",
+   "pt": "Fossa"
+  }
+ ],
+ "aurora": [
+  {
+   "cor": "#2aa878",
+   "en": "Original",
+   "img": "aurora",
+   "pt": "Original"
+  },
+  {
+   "cor": "#9ad8ff",
+   "en": "Polar",
+   "img": "aurora-polar",
+   "pt": "Polar"
+  }
+ ],
+ "brasa_eterna": [
+  {
+   "cor": "#c83a14",
+   "en": "Original",
+   "img": "brasa_eterna",
+   "pt": "Original"
+  },
+  {
+   "cor": "#2a2422",
+   "en": "Charcoal",
+   "img": "brasa_eterna-carvao",
+   "pt": "Carvão"
+  }
+ ],
+ "casa_kael": [
+  {
+   "cor": "#2a2420",
+   "en": "Original",
+   "img": "casa_kael",
+   "pt": "Original"
+  },
+  {
+   "cor": "#4a2a1a",
+   "en": "Forge",
+   "img": "casa_kael-forja",
+   "pt": "Forja"
+  },
+  {
+   "cor": "#c8bca0",
+   "en": "Bone",
+   "img": "casa_kael-osso",
+   "pt": "Osso"
+  }
+ ],
+ "casa_oram": [
+  {
+   "cor": "#1f6b6a",
+   "en": "Original",
+   "img": "casa_oram",
+   "pt": "Original"
+  },
+  {
+   "cor": "#2a5a8a",
+   "en": "Tide",
+   "img": "casa_oram-mare",
+   "pt": "Maré"
+  },
+  {
+   "cor": "#d8d4c8",
+   "en": "Salt",
+   "img": "casa_oram-sal",
+   "pt": "Sal"
+  }
+ ],
+ "cinza_sagrada": [
+  {
+   "cor": "#b8b0a4",
+   "en": "Original",
+   "img": "cinza_sagrada",
+   "pt": "Original"
+  },
+  {
+   "cor": "#8a8078",
+   "en": "Live Ember",
+   "img": "cinza_sagrada-brasa_viva",
+   "pt": "Brasa Viva"
+  }
+ ],
+ "constelacao": [
+  {
+   "cor": "#1a2050",
+   "en": "Original",
+   "img": "constelacao",
+   "pt": "Original"
+  },
+  {
+   "cor": "#4a2060",
+   "en": "Nebula",
+   "img": "constelacao-nebulosa",
+   "pt": "Nebulosa"
+  }
+ ],
+ "coral_morto": [
+  {
+   "cor": "#e89a8a",
+   "en": "Original",
+   "img": "coral_morto",
+   "pt": "Original"
+  },
+  {
+   "cor": "#e8e4dc",
+   "en": "White Bone",
+   "img": "coral_morto-osso_branco",
+   "pt": "Osso Branco"
+  }
+ ],
+ "fulgurante": [
+  {
+   "cor": "#3a7ad8",
+   "en": "Original",
+   "img": "fulgurante",
+   "pt": "Original"
+  },
+  {
+   "cor": "#5a3a9a",
+   "en": "Storm",
+   "img": "fulgurante-tempestade",
+   "pt": "Tempestade"
+  }
+ ],
+ "inverno_longo": [
+  {
+   "cor": "#d8ecf8",
+   "en": "Original",
+   "img": "inverno_longo",
+   "pt": "Original"
+  },
+  {
+   "cor": "#4a8ab8",
+   "en": "Glacier",
+   "img": "inverno_longo-geleira",
+   "pt": "Geleira"
+  }
+ ],
+ "ouro_imperador": [
+  {
+   "cor": "#c8a040",
+   "en": "Original",
+   "img": "ouro_imperador",
+   "pt": "Original"
+  },
+  {
+   "cor": "#1a1612",
+   "en": "Eclipse",
+   "img": "ouro_imperador-eclipse",
+   "pt": "Eclipse"
+  }
+ ],
+ "sol_negro": [
+  {
+   "cor": "#141010",
+   "en": "Original",
+   "img": "sol_negro",
+   "pt": "Original"
+  },
+  {
+   "cor": "#3a0a0e",
+   "en": "Crimson Eclipse",
+   "img": "sol_negro-eclipse_rubro",
+   "pt": "Eclipse Rubro"
+  }
+ ],
+ "ultima_pagina": [
+  {
+   "cor": "#e8dcc0",
+   "en": "Original",
+   "img": "ultima_pagina",
+   "pt": "Original"
+  },
+  {
+   "cor": "#1e1c24",
+   "en": "Ink",
+   "img": "ultima_pagina-tinta",
+   "pt": "Tinta"
+  }
+ ],
+ "voz_do_fundo": [
+  {
+   "cor": "#101814",
+   "en": "Original",
+   "img": "voz_do_fundo",
+   "pt": "Original"
+  },
+  {
+   "cor": "#3a3a1a",
+   "en": "Silt",
+   "img": "voz_do_fundo-lodo",
+   "pt": "Lodo"
+  }
+ ]
+}

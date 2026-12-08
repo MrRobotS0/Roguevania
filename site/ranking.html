@@ -4,47 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOKSHA · Ranking</title>
-<meta name="description" content="Ranking do MOKSHA: desafio do dia, desafio da semana e Modo Waves.">
-<meta property="og:title" content="MOKSHA · Ranking">
-<meta property="og:image" content="https://moksha.com.br/img/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icone-32.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="topo.css">
 <link rel="stylesheet" href="estilo.css">
 <script src="comum.js"></script>
 </head>
-<body>
-<div class="crt" aria-hidden="true"></div>
-<header>
-  <a class="brand" href="/">MOKSHA</a>
-  <div class="lang" role="group" aria-label="Idioma">
-    <button type="button" data-set-lang="pt" aria-pressed="true">PT</button>
-    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-  </div>
-</header>
-<main>
-  <div class="card wide">
+<body style="--arte:url(img/penhascos.png)">
+<script src="topo.js" data-pagina="ranking"></script>
+<main id="conteudo">
+  <div class="faixa"><div class="wrap"><div>
     <h1 data-pt="Ranking" data-en="Leaderboard">Ranking</h1>
     <p class="lead" id="lead"></p>
-    <div class="tabs" role="group" aria-label="Ranking">
+  </div></div></div>
+  <div class="wrap corpo">
+    <div class="chips" role="group" aria-label="Ranking" style="margin-bottom:22px">
       <button type="button" data-tipo="dia" aria-pressed="true" data-pt="Desafio do dia" data-en="Daily challenge">Desafio do dia</button>
       <button type="button" data-tipo="semana" aria-pressed="false" data-pt="Desafio da semana" data-en="Weekly challenge">Desafio da semana</button>
       <button type="button" data-tipo="ondas" aria-pressed="false" data-pt="Modo Waves" data-en="Waves mode">Modo Waves</button>
     </div>
-    <div class="scroll"><table>
+    <table class="blocos">
       <thead><tr id="head"></tr></thead>
       <tbody id="rows"></tbody>
-    </table></div>
+    </table>
     <p class="empty" id="empty" hidden></p>
-    <a class="btn" href="/jogar/" style="margin-top:22px" data-pt="Jogar" data-en="Play">Jogar</a>
   </div>
 </main>
-<footer><a href="/" data-pt="Página inicial" data-en="Home">Página inicial</a><a href="conta.html" data-pt="Conta" data-en="Account">Conta</a><a href="privacidade.html" data-pt="Privacidade" data-en="Privacy">Privacidade</a></footer>
 <script>
-  let tipo = new URLSearchParams(location.search).get("tipo") || "dia";
-  let me = null, data = null;
+  let tipo = new URLSearchParams(location.search).get("tipo");
+  if (!["dia", "semana", "ondas"].includes(tipo)) tipo = "dia";
+  let me = null, data = null, failed = false;
   const LEAD = {
     dia: ["Mesmo mapa para todo mundo hoje. Quem vence mais rápido fica na frente; depois, quem foi mais fundo. Vira à meia-noite (Brasília).",
           "Same map for everyone today. Fastest win ranks first; then whoever got deepest. Resets at midnight (Brasília)."],
@@ -63,16 +55,18 @@
     cols.forEach(([pt, en, c]) => head.append(M.el("th", { class: c || "", text: M.t(pt, en) })));
     if (!data) return;
     empty.hidden = data.length > 0;
-    empty.textContent = M.t("Ninguém ainda. Seja o primeiro.", "No one yet. Be the first.");
+    document.querySelector("table").hidden = !data.length;
+    empty.textContent = failed ? M.t("O ranking não carregou. Recarregue a página.", "The leaderboard didn't load. Reload the page.")
+      : M.t("Ninguém ainda. O primeiro lugar está livre.", "No one yet. First place is open.");
     data.forEach((r, i) => {
       const tr = M.el("tr", me && me === r.nome ? { class: "me" } : {});
       const link = M.el("a", { href: "perfil.html?nome=" + encodeURIComponent(r.nome), text: r.nome });
       tr.append(M.el("td", { class: "num", text: String(i + 1) }), M.el("td", {}, link));
-      if (tipo === "ondas") tr.append(M.el("td", { class: "num", text: String(r.wave) }));
+      if (tipo === "ondas") tr.append(M.el("td", { class: "num", "data-l": "Wave", text: String(r.wave) }));
       else tr.append(
         M.el("td", { text: r.tempo ? M.t("Venceu em ", "Won in ") + M.clock(r.tempo) : M.t("Não venceu", "Didn't win") }),
-        M.el("td", { class: "num", text: String(r.andares || 0) }),
-        M.el("td", { class: "num", text: String(r.tentativas || 0) }));
+        M.el("td", { class: "num", "data-l": M.t("Andares", "Floors"), text: String(r.andares || 0) }),
+        M.el("td", { class: "num", "data-l": M.t("Tentativas", "Tries"), text: String(r.tentativas || 0) }));
       rows.append(tr);
     });
   }
@@ -80,7 +74,10 @@
   async function load() {
     data = null; render();
     const chave = tipo === "dia" ? M.todayKey() : tipo === "semana" ? M.weekKey() : "";
+    const asked = tipo;
     const r = await M.api("GET", `/api/ranking?tipo=${tipo}&chave=${encodeURIComponent(chave)}`);
+    if (asked !== tipo) return;   // já trocou de aba
+    failed = !r.ok;
     data = r.ok ? r.linhas : [];
     render();
   }
@@ -91,7 +88,7 @@
     load();
   }));
   M.onLang(render);
-  M.api("GET", "/api/me").then(r => { if (r.nome) { me = r.nome; render(); } });
+  Topo.me.then(r => { if (r.nome) { me = r.nome; render(); } });
   load();
 </script>
 </body>

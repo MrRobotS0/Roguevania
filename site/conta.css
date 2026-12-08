@@ -1,0 +1,68 @@
+/* Conta (conta.html), por cima de estilo.css */
+
+/* entrar, criar, recuperar: a arte de um lado, o formulário do outro */
+.porta { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: calc(100dvh - 64px); }
+.porta .arte { position: relative; background: #120c0e var(--arte) 50% 60% / cover; image-rendering: pixelated; }
+.porta .arte::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, var(--bg)), linear-gradient(transparent 45%, rgba(7,6,11,.85)); }
+.porta .arte p { position: absolute; left: max(16px, calc((100vw - 1180px) / 2)); right: 40px; bottom: 48px; margin: 0; max-width: 24ch;
+  font: 700 clamp(22px, 2.4vw, 32px)/1.25 var(--pixel); color: var(--text); text-shadow: 3px 3px 0 var(--bg); }
+.porta .lado { display: grid; align-content: center; padding: 40px max(16px, calc((100vw - 1180px) / 2)) 48px 48px; }
+.porta section { width: min(440px, 100%); }
+.porta h1 { font-size: 30px; text-shadow: none; }
+.porta .lead { margin: 8px 0 24px; color: var(--dim); }
+.links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; margin-top: 14px; }
+#loading { color: var(--dim); }
+
+/* painel */
+.dono { display: flex; align-items: flex-end; gap: 20px; min-width: 0; }
+.dono img { flex: none; width: 87px; height: 120px; object-fit: contain; filter: drop-shadow(0 4px 0 rgba(0,0,0,.5)); }
+.dono p { margin: 6px 0 0; color: #e2daf0; overflow-wrap: anywhere; }
+.painel { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; align-items: start; }
+.abas { position: sticky; top: 84px; display: grid; gap: 2px; }
+.abas a { display: flex; align-items: center; min-height: 46px; padding: 0 14px; font-weight: 600; color: var(--dim); text-decoration: none; border-left: 4px solid var(--line); }
+.abas a:hover { color: var(--text); background: var(--panel); }
+.abas a[aria-current] { color: var(--gold); border-color: var(--gold); background: var(--panel); }
+.abas button { margin-top: 12px; padding: 0 18px; text-align: left; }
+.painel section form { max-width: 460px; }
+.painel h2 { font-size: 26px; }
+.painel h3 { font-size: 20px; }
+.painel section > p { max-width: 64ch; margin: 0 0 16px; color: var(--dim); }
+.sep { margin-top: 36px; padding-top: 28px; border-top: 2px solid var(--line); }
+.perigo { border-color: rgba(255,123,129,.5); }
+.mais { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+/* listas de pedidos e aparelhos */
+.lista { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.lista > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 20px; align-items: center; padding: 14px 0; border-top: 1px solid var(--line); }
+.lista b { font-weight: 700; }
+.lista small { grid-column: 1; font-size: 16px; color: var(--dim); }
+.lista .lado { grid-column: 2; grid-row: 1 / span 2; display: flex; align-items: center; gap: 16px; }
+.lista .preco { font-weight: 700; font-variant-numeric: tabular-nums; }
+.lista form { grid-column: 1 / -1; margin-top: 10px; max-width: 520px; }
+.lista textarea { min-height: 88px; }
+.st-aprovado { color: var(--ok); }
+.st-estornado, .st-recusado { color: var(--blood); }
+.st-pendente { color: #9fd4ff; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 820px) {
+  .porta { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .porta .arte { height: 130px; }
+  .porta .arte::before { background: linear-gradient(transparent 20%, var(--bg)); }
+  .porta .arte p { display: none; }
+  .porta .lado { padding: 8px 16px 48px; }
+  .porta section { width: 100%; }
+  .painel { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .abas { position: static; display: flex; gap: 8px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px; scrollbar-width: none; }
+  .abas a { flex: none; border: 2px solid var(--line); min-height: 44px; }
+  .abas button { flex: none; margin: 0; padding: 0 6px; }
+  .faixa .btn { width: 100%; }
+}
+@media (max-width: 480px) {
+  .lista .lado { grid-column: 1 / -1; grid-row: auto; justify-content: space-between; }
+  .lista .lado:empty { display: none; }
+}
+
+/* perfil público: o herói maior */
+.dono.grande img { width: 174px; height: 240px; margin: -8px 0 -36px -20px; }
+@media (max-width: 820px) { .dono.grande img { width: 116px; height: 160px; margin: 0 0 0 -10px; } }

@@ -35,7 +35,8 @@ GODOT = os.environ.get("MOKSHA_GODOT") or next(
      if os.path.exists(p)), os.path.join(os.path.expanduser("~"), "Desktop", GODOT_EXE))
 BUILD = os.path.join(ROOT, "build")
 # páginas que só funcionam em moksha.com.br (precisam da API): não vão para o GitHub Pages
-WEB_ONLY = {"conta.html", "ranking.html", "perfil.html", "admin.html", "privacidade.html", "comum.js", "estilo.css"}
+WEB_ONLY = {"conta.html", "ranking.html", "perfil.html", "admin.html", "privacidade.html", "comum.js", "estilo.css",
+            "loja.html", "loja.js", "loja.css", "conta.js", "conta.css"}
 
 
 def run(cmd, **kw):

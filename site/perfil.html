@@ -4,44 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOKSHA · Perfil</title>
-<meta property="og:title" content="MOKSHA · Perfil">
-<meta property="og:image" content="https://moksha.com.br/img/og.png">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icone-32.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="topo.css">
 <link rel="stylesheet" href="estilo.css">
 <script src="comum.js"></script>
+<link rel="stylesheet" href="conta.css">
 </head>
-<body>
-<div class="crt" aria-hidden="true"></div>
-<header>
-  <a class="brand" href="/">MOKSHA</a>
-  <div class="lang" role="group" aria-label="Idioma">
-    <button type="button" data-set-lang="pt" aria-pressed="true">PT</button>
-    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
-  </div>
-</header>
-<main>
-  <div class="card wide" id="card">
-    <p class="lead" id="msg" data-pt="Carregando…" data-en="Loading…">Carregando…</p>
-    <div id="body" hidden>
-      <div class="hero"><img id="skin" src="img/skins/andarilho.png" alt="" width="64" height="64">
-        <p class="who"><span id="nome"></span><small id="sub"></small></p></div>
-      <div class="stats" id="stats"></div>
-      <h2 id="feats-t"></h2>
-      <ul class="feats" id="feats"></ul>
-      <h2 id="guard-t"></h2>
-      <ul class="feats" id="guards"></ul>
-      <div class="links" style="margin-top:22px">
-        <a href="ranking.html" data-pt="Ver o ranking" data-en="See the leaderboard">Ver o ranking</a>
-        <button type="button" id="share" data-pt="Copiar link do perfil" data-en="Copy profile link">Copiar link do perfil</button>
-      </div>
+<body style="--arte:url(img/observatorio.png)">
+<script src="topo.js" data-pagina="perfil"></script>
+<main id="conteudo">
+  <div class="wrap corpo" id="vazio"><p class="empty" id="msg" role="status" data-pt="Carregando…" data-en="Loading…">Carregando…</p></div>
+  <div id="body" hidden>
+    <div class="faixa"><div class="wrap">
+      <div class="dono grande"><img id="skin" src="img/skins/andarilho.png" alt="" width="58" height="80">
+        <div><h1 id="nome"></h1><p id="sub"></p></div></div>
+      <button class="btn quiet" type="button" id="share" data-pt="Copiar link do perfil" data-en="Copy profile link">Copiar link do perfil</button>
+    </div></div>
+    <div class="wrap corpo">
+      <dl class="stats" id="stats"></dl>
+      <section class="bloco"><h2 id="guard-t"></h2><ul class="feats" id="guards"></ul></section>
+      <section class="bloco"><h2 id="feats-t"></h2><ul class="feats" id="feats"></ul></section>
     </div>
   </div>
 </main>
-<footer><a href="/" data-pt="Página inicial" data-en="Home">Página inicial</a><a href="loja.html" data-pt="Loja" data-en="Store">Loja</a><a href="ranking.html" data-pt="Ranking" data-en="Leaderboard">Ranking</a><a href="conta.html" data-pt="Conta" data-en="Account">Conta</a></footer>
 <script>
   const nome = new URLSearchParams(location.search).get("nome") || "";
   let p = null, jogo = null;
@@ -67,7 +56,7 @@
     if (p.brasas) stats.push([p.brasas, "Brasas do Deus", "God's Embers"]);
     if (p.ciclo) stats.push([p.ciclo, "Novo Jogo+", "New Game+"]);
     document.getElementById("stats").replaceChildren(...stats.map(([v, pt, en]) =>
-      M.el("div", { class: "stat" }, M.el("b", { text: String(v) }), M.el("span", { text: M.t(pt, en) }))));
+      M.el("div", {}, M.el("dt", { text: M.t(pt, en) }), M.el("dd", { text: String(v) }))));
 
     const done = new Set(p.conquistas);
     const visible = jogo.conquistas.filter(f => !f.secreta || done.has(f.id));
@@ -96,7 +85,7 @@
       M.setLang(M.lang); return;
     }
     p = r; jogo = j;
-    msg.hidden = true;
+    document.getElementById("vazio").hidden = true;
     document.getElementById("body").hidden = false;
     render();
   })();

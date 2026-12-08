@@ -19,7 +19,8 @@
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&family=Chakra+Petch:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="topo.css">
 <style>
   :root {
     --bg: #07060b;
@@ -49,19 +50,10 @@
   #stage { position: fixed; inset: 0 0 auto 0; width: 100%; height: 100vh; height: 100lvh; z-index: -3; image-rendering: pixelated;
     background: #120c0e url("img/mar.png") center / cover; }
   /* tela de tubo: linhas finas e cantos escuros */
-  .crt { position: fixed; inset: 0; z-index: 50; pointer-events: none;
+  .crt { position: fixed; inset: 0; z-index: 30; pointer-events: none;
     background:
-      repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(to bottom, rgba(0,0,0,.07) 0 1px, transparent 1px 3px),
       radial-gradient(ellipse at center, transparent 58%, rgba(5,4,8,.7) 100%); }
-
-  .bar { position: fixed; inset: 0 0 auto 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: calc(12 * var(--u)) calc(18 * var(--u)); }
-  .bar.solid { background: rgba(7,6,11,.86); border-bottom: 2px solid var(--line); }
-  .brand { font: 700 calc(18 * var(--u)) var(--pixel); color: var(--gold); text-decoration: none; letter-spacing: .12em; opacity: 0; transition: opacity .3s; }
-  .bar.solid .brand { opacity: 1; }
-  .bar nav { display: flex; gap: calc(8 * var(--u)); align-items: center; }
-  .lang button { font: 400 calc(14 * var(--u)) var(--pixel); color: var(--dim); cursor: pointer; background: rgba(7,6,11,.7);
-    border: 2px solid var(--line); padding: 0 calc(12 * var(--u)); min-height: calc(44 * var(--u)); min-width: calc(48 * var(--u)); }
-  .lang button[aria-pressed="true"] { color: var(--bg); background: var(--gold); border-color: var(--gold); }
 
   /* botão: bloco de pixel com bisel, afunda quando aperta */
   .btn { display: inline-flex; align-items: center; gap: calc(14 * var(--u)); text-decoration: none; cursor: pointer;
@@ -105,7 +97,7 @@
   .sigil { display: block; width: clamp(180px, 34vw, calc(420 * var(--u))); height: auto; margin: calc(22 * var(--u)) auto 0; color: var(--gold); }
   .tagline { font: 400 clamp(17px, 2.4vw, calc(24 * var(--u)))/1.4 var(--body); margin: calc(18 * var(--u)) auto calc(40 * var(--u)); max-width: 36ch; text-wrap: balance; text-shadow: 2px 2px 0 var(--bg); }
   .tagline b { color: var(--gold); font-weight: 600; }
-  .ver { margin-top: calc(22 * var(--u)); font: 400 calc(13 * var(--u)) var(--pixel); color: var(--dim); letter-spacing: .1em; text-shadow: 1px 1px 0 var(--bg); }
+  .ver { margin-top: calc(36 * var(--u)); font: 400 calc(13 * var(--u)) var(--pixel); color: var(--dim); letter-spacing: .1em; text-shadow: 1px 1px 0 var(--bg); }
   .runner { --r: calc(128 * var(--u)); position: absolute; bottom: 8vh; left: calc(var(--r) * -1.25); width: var(--r); height: var(--r);
     background: url("img/heroi_corrida.png") 0 0 / calc(var(--r) * 8) var(--r); image-rendering: pixelated;
     animation: frames8 .55s steps(8) infinite, across 9s linear infinite; }
@@ -191,11 +183,7 @@
   .spr { overflow: hidden; }
   .spr .film { image-rendering: pixelated; background-repeat: no-repeat; will-change: transform; }
 
-  /* em moksha.com.br a barra tem Wiki, Ranking e Entrar: no celular a Wiki sai (fica no rodapé) para o idioma caber */
-  .bar .lang { display: flex; flex: none; }
-  @media (max-width: 520px) { .bar nav a[href="wiki.html"], .bar nav a[href="/loja.html"] { display: none; } .bar nav { gap: 6px; } .bar .lang button { min-width: 40px; padding: 0 8px; } .bar .btn.mini { padding-inline: 10px; } }
   @media (max-width: 720px) {
-    .bar .btn:not(.ghost) { display: none; }
     .track { gap: 8vw; padding-left: 11vw; padding-right: 11vw; }
     .altar h3 { font-size: clamp(14px, 4.2vw, 18px); letter-spacing: .02em; }
     .altar p { font-size: 15px; }
@@ -205,8 +193,6 @@
     .cue { display: none; }
   }
   @media (max-width: 420px) {
-    .bar { padding: 8px 12px; }
-    .brand { font-size: 15px; letter-spacing: .04em; }
     .btn:not(.mini) { font-size: 17px; padding: 14px 18px; gap: 10px; }
   }
   /* celular deitado e janelas baixas: tudo mais compacto para o botão de baixar caber */
@@ -252,20 +238,9 @@
 <canvas id="stage" aria-hidden="true"></canvas>
 <div class="crt" aria-hidden="true"></div>
 
-<header class="bar" id="bar">
-  <a class="brand" href="#top">MOKSHA</a>
-  <nav>
-    <a class="btn mini ghost" href="wiki.html">Wiki</a>
-    <a class="btn mini ghost" id="acct" href="/conta.html" data-i18n="signIn" hidden>Sign in</a>
-    <a class="btn mini" href="#download" data-i18n="get">Play free</a>
-    <div class="lang" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-set-lang="pt" aria-pressed="false">PT</button>
-    </div>
-  </nav>
-</header>
+<script src="topo.js" data-pagina="inicio" data-flutua data-sem-rodape></script>
 
-<main id="top">
+<main id="conteudo">
   <section class="hero" aria-labelledby="title">
     <div class="hero-inner">
       <h1 id="title" aria-label="MOKSHA"><span class="ch" aria-hidden="true"><span class="sh">M</span><span class="fg">M</span></span><span class="ch" aria-hidden="true"><span class="sh">O</span><span class="fg">O</span></span><span class="ch" aria-hidden="true"><span class="sh">K</span><span class="fg">K</span></span><span class="ch" aria-hidden="true"><span class="sh">S</span><span class="fg">S</span></span><span class="ch" aria-hidden="true"><span class="sh">H</span><span class="fg">H</span></span><span class="ch" aria-hidden="true"><span class="sh">A</span><span class="fg">A</span></span></h1>
@@ -387,8 +362,8 @@
     ["boss_fox", "#e8d070", ["The Nine-Tailed Fox", "A Raposa de Nove Caudas"], ["Always went ahead of the god who walked. It still does.", "Ia sempre na frente do deus que caminhava. Ainda vai."], ["THE FOREST", "O BOSQUE"]],
   ];
   // Em moksha.com.br o jogo roda no navegador e pede conta: os botões de baixar
-  // viram "Jogar" e a barra ganha "Entrar". No GitHub Pages fica tudo como era.
-  const WEB = /(^|\.)moksha\.com\.br$/.test(location.hostname);
+  // viram "Jogar". No GitHub Pages fica tudo como era.
+  const WEB = Topo.web;
   if (WEB) {
     const PLAY_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor" shape-rendering="crispEdges"><path d="M4 2h2v1h2v1h2v1h2v1h1v4h-1v1h-2v1H8v1H6v1H4z"/></svg>';
     document.querySelectorAll("a.dl").forEach(a => {
@@ -398,41 +373,18 @@
       a.innerHTML = PLAY_ICON + '<span data-i18n="playNow">Play now</span>';
     });
     document.querySelectorAll(".dl-note").forEach(n => n.remove());
-    document.querySelector('.bar a[href="#download"]').href = "/jogar/";
     document.querySelector(".hero .ver").textContent = "IN YOUR BROWSER · V0.12.0 · EN / PT";
     document.querySelector(".hero .ver").dataset.i18n = "verWeb";
     const lead = document.querySelector("#download .lead");
     lead.dataset.i18n = "dlPWeb";
     lead.textContent = "Free, in your browser. Create an account and your progress follows you. Keyboard or gamepad.";
     document.querySelector('#download [data-i18n="smart"]').remove();
-    const acct = document.getElementById("acct");
-    acct.hidden = false;
-    const rank = document.createElement("a");
-    rank.className = "btn mini ghost";
-    rank.href = "/ranking.html";
-    rank.dataset.i18n = "rank";
-    rank.textContent = "Leaderboard";
-    acct.before(rank);
-    const shop = document.createElement("a");
-    shop.className = "btn mini ghost";
-    shop.href = "/loja.html";
-    shop.dataset.i18n = "shop";
-    shop.textContent = "Store";
-    rank.before(shop);
     const foot = document.querySelector(".foot-links");
     [["/loja.html", "shop", "Store"], ["/ranking.html", "rank", "Leaderboard"], ["/privacidade.html", "privacy", "Privacy"]].forEach(([href, key, text]) => {
       const a = document.createElement("a");
       a.href = href; a.dataset.i18n = key; a.textContent = text;
       foot.appendChild(a);
     });
-    fetch("/api/me", { credentials: "same-origin" }).then(r => r.json()).then(me => {
-      if (!me.logado) return;
-      // logado: o botão da conta mostra o nome do personagem (ou pede para criar)
-      delete acct.dataset.i18n;
-      acct.textContent = me.nome || (lang === "pt" ? "Criar personagem" : "Create character");
-    }).catch(() => {});
-  } else {
-    document.getElementById("acct").remove();
   }
 
   const PT = {
@@ -589,7 +541,7 @@
   });
 
   document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.setLang)));
-  const bar = document.getElementById("bar");
+  const bar = document.querySelector(".topo");
   addEventListener("scroll", () => bar.classList.toggle("solid", scrollY > innerHeight * .6), { passive: true });
 
   let saved = null;

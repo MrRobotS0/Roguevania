@@ -1,5 +1,5 @@
-// O que as páginas de conta, ranking, perfil, privacidade e painel têm em comum:
-// idioma (o mesmo da landing), chamadas à API e o seletor PT/EN do topo.
+// O que as páginas de conta, loja, ranking, perfil, privacidade e painel têm em comum:
+// idioma (o mesmo da landing), chamadas à API e os botões PT/EN do topo (topo.js).
 (function () {
   let lang = "pt";
   try { lang = localStorage.getItem("moksha-lang") || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en"); } catch (e) {}
@@ -35,6 +35,10 @@
       }
       kids.forEach(k => e.append(k));
       return e;
+    },
+    money(cents) { return (cents / 100).toLocaleString(lang === "en" ? "en-US" : "pt-BR", { style: "currency", currency: "BRL" }); },
+    date(v, withTime) {
+      return new Date(v).toLocaleString(lang === "en" ? "en-US" : "pt-BR", { day: "numeric", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
     },
     clock(sec) {
       sec = Math.round(Number(sec) || 0);

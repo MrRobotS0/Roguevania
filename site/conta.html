@@ -6,469 +6,195 @@
 <title>MOKSHA · Conta</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="img/icone-32.png">
-<link rel="icon" type="image/png" sizes="128x128" href="img/icone.png">
 <link rel="apple-touch-icon" href="img/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="topo.css">
 <link rel="stylesheet" href="estilo.css">
+<script src="comum.js"></script>
+<link rel="stylesheet" href="conta.css">
 </head>
-<body>
-<div class="crt" aria-hidden="true"></div>
-<header>
-  <a class="brand" href="/">MOKSHA</a>
-  <div class="lang" role="group" aria-label="Idioma">
-    <button type="button" data-set-lang="pt" aria-pressed="true">PT</button>
-    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+<body style="--arte:url(img/mar.png)">
+<script src="topo.js" data-pagina="conta"></script>
+<main id="conteudo">
+  <div class="porta" id="porta">
+    <div class="arte"><p data-pt="A cinza lembra de você." data-en="The ash remembers you.">A cinza lembra de você.</p></div>
+    <div class="lado">
+      <p id="loading" data-pt="Carregando…" data-en="Loading…">Carregando…</p>
+      <section data-view="entrar" hidden>
+        <h1 data-pt="Entrar" data-en="Sign in">Entrar</h1>
+        <p class="lead" data-pt="Volte para a Beira." data-en="Return to the Brink.">Volte para a Beira.</p>
+        <form id="f-entrar" novalidate>
+          <label><span data-pt="E-mail ou usuário" data-en="Email or username">E-mail ou usuário</span><input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label><span data-pt="Senha" data-en="Password">Senha</span><input name="senha" type="password" autocomplete="current-password" required></label>
+          <p class="msg err" role="alert" hidden></p>
+          <button class="btn full" type="submit" data-pt="Entrar" data-en="Sign in">Entrar</button>
+        </form>
+        <div class="links"><button class="linkish" type="button" data-go="criar" data-pt="Criar conta" data-en="Create account">Criar conta</button><button class="linkish" type="button" data-go="esqueci" data-pt="Esqueci a senha" data-en="Forgot password">Esqueci a senha</button></div>
+      </section>
+      <section data-view="criar" hidden>
+        <h1 data-pt="Criar conta" data-en="Create account">Criar conta</h1>
+        <p class="lead" data-pt="Grátis. O progresso fica salvo na conta e você continua de qualquer navegador." data-en="Free. Progress is saved to your account, so you can continue from any browser.">Grátis. O progresso fica salvo na conta e você continua de qualquer navegador.</p>
+        <form id="f-criar" novalidate>
+          <label><span data-pt="E-mail" data-en="Email">E-mail</span><input name="email" type="email" autocomplete="email" required></label>
+          <label><span data-pt="Nome de usuário" data-en="Username">Nome de usuário</span><input name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required><span class="hint" data-pt="3 a 20 letras sem acento, números, ponto, hífen ou sublinhado. Serve para entrar." data-en="3 to 20 letters (no accents), numbers, dot, hyphen or underscore. Used to sign in.">3 a 20 letras sem acento, números, ponto, hífen ou sublinhado. Serve para entrar.</span></label>
+          <label><span data-pt="Senha" data-en="Password">Senha</span><input name="nova" type="password" autocomplete="new-password" required><span class="hint" data-pt="Pelo menos 8 caracteres." data-en="At least 8 characters.">Pelo menos 8 caracteres.</span></label>
+          <p class="msg err" role="alert" hidden></p>
+          <button class="btn full" type="submit" data-pt="Criar conta" data-en="Create account">Criar conta</button>
+        </form>
+        <div class="links"><button class="linkish" type="button" data-go="entrar" data-pt="Já tenho conta" data-en="I already have an account">Já tenho conta</button></div>
+      </section>
+      <section data-view="esqueci" hidden>
+        <h1 data-pt="Esqueci a senha" data-en="Forgot password">Esqueci a senha</h1>
+        <p class="lead" data-pt="Mandamos um link para o e-mail da conta. Ele vale por 1 hora." data-en="We'll send a link to the account's email. It works for 1 hour.">Mandamos um link para o e-mail da conta. Ele vale por 1 hora.</p>
+        <form id="f-esqueci" novalidate>
+          <label><span data-pt="E-mail ou usuário" data-en="Email or username">E-mail ou usuário</span><input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <p class="msg err" role="alert" hidden></p>
+          <p class="msg ok" role="status" hidden data-pt="Se essa conta existir, o link está a caminho. Olhe também o spam." data-en="If that account exists, the link is on its way. Check your spam folder too.">Se essa conta existir, o link está a caminho. Olhe também o spam.</p>
+          <button class="btn full" type="submit" data-pt="Mandar link" data-en="Send link">Mandar link</button>
+        </form>
+        <div class="links"><button class="linkish" type="button" data-go="entrar" data-pt="Voltar para entrar" data-en="Back to sign in">Voltar para entrar</button></div>
+      </section>
+      <section data-view="redefinir" hidden>
+        <h1 data-pt="Senha nova" data-en="New password">Senha nova</h1>
+        <p class="lead" data-pt="Os outros aparelhos conectados vão precisar entrar de novo." data-en="Other connected devices will have to sign in again.">Os outros aparelhos conectados vão precisar entrar de novo.</p>
+        <form id="f-redefinir" novalidate>
+          <label><span data-pt="Senha nova" data-en="New password">Senha nova</span><input name="nova" type="password" autocomplete="new-password" required><span class="hint" data-pt="Pelo menos 8 caracteres." data-en="At least 8 characters.">Pelo menos 8 caracteres.</span></label>
+          <p class="msg err" role="alert" hidden></p>
+          <button class="btn full" type="submit" data-pt="Salvar senha" data-en="Save password">Salvar senha</button>
+        </form>
+        <div class="links"><button class="linkish" type="button" data-go="esqueci" data-pt="Pedir outro link" data-en="Ask for another link">Pedir outro link</button></div>
+      </section>
+      <section data-view="personagem" hidden>
+        <h1 data-pt="Quem renasce?" data-en="Who is reborn?">Quem renasce?</h1>
+        <p class="lead" data-pt="Dê um nome a quem vai atravessar o arco. Ele aparece no ranking e não dá para trocar depois." data-en="Name the one who will cross the arch. It shows on the leaderboard and can't be changed later.">Dê um nome a quem vai atravessar o arco. Ele aparece no ranking e não dá para trocar depois.</p>
+        <form id="f-personagem" novalidate>
+          <label><span data-pt="Nome do personagem" data-en="Character name">Nome do personagem</span><input name="nome" type="text" autocomplete="nickname" maxlength="16" required spellcheck="false"><span class="hint" data-pt="3 a 16 letras ou números. Pode ter espaço e hífen." data-en="3 to 16 letters or numbers. Spaces and hyphens are fine.">3 a 16 letras ou números. Pode ter espaço e hífen.</span></label>
+          <p class="msg err" role="alert" hidden></p>
+          <button class="btn full" type="submit" data-pt="Criar personagem" data-en="Create character">Criar personagem</button>
+        </form>
+        <div class="links"><button class="linkish" type="button" data-sair data-pt="Sair da conta" data-en="Sign out">Sair da conta</button></div>
+      </section>
+      <section data-view="email" hidden>
+        <h1 data-pt="E-mail da conta" data-en="Account email">E-mail da conta</h1>
+        <p class="lead" id="email-res" role="status"></p>
+        <a class="btn" href="conta.html" data-pt="Ir para a conta" data-en="Go to my account">Ir para a conta</a>
+      </section>
+      <section data-view="excluida" hidden>
+        <h1 data-pt="Conta excluída" data-en="Account deleted">Conta excluída</h1>
+        <p class="lead" data-pt="Tudo foi apagado. Se um dia quiser voltar, a Beira continua lá." data-en="Everything was erased. If you ever want to come back, the Brink is still there.">Tudo foi apagado. Se um dia quiser voltar, a Beira continua lá.</p>
+        <a class="btn" href="/" data-pt="Página inicial" data-en="Home">Página inicial</a>
+      </section>
+    </div>
   </div>
-</header>
 
-<main>
-  <div class="card" aria-live="polite">
-    <p class="lead" id="loading" data-t="loading">Carregando…</p>
-
-    <!-- entrar -->
-    <section data-view="entrar" hidden>
-      <h1 data-t="loginT">Entrar</h1>
-      <p class="lead" data-t="loginP">Volte para a Beira.</p>
-      <form id="f-entrar" novalidate>
-        <label><span data-t="login">E-mail ou usuário</span><input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <label><span data-t="pass">Senha</span><input name="senha" type="password" autocomplete="current-password" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <button class="btn" type="submit" data-t="loginB">Entrar</button>
-      </form>
-      <div class="links">
-        <button type="button" data-go="criar" data-t="toSignup">Criar conta</button>
-        <button type="button" data-go="esqueci" data-t="toForgot">Esqueci a senha</button>
-      </div>
-    </section>
-
-    <!-- criar conta -->
-    <section data-view="criar" hidden>
-      <h1 data-t="signupT">Criar conta</h1>
-      <p class="lead" data-t="signupP">Grátis. Seu progresso fica salvo na conta e você continua de qualquer navegador.</p>
-      <form id="f-criar" novalidate>
-        <label><span data-t="email">E-mail</span><input name="email" type="email" autocomplete="email" required></label>
-        <label><span data-t="user">Nome de usuário</span><input name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="20" required>
-          <span class="hint" data-t="userHint">3 a 20 letras sem acento, números, ponto, hífen ou sublinhado. Serve para entrar.</span></label>
-        <label><span data-t="pass">Senha</span><input name="senha" type="password" autocomplete="new-password" minlength="8" required>
-          <span class="hint" data-t="passHint">Pelo menos 8 caracteres.</span></label>
-        <label><span data-t="pass2">Repita a senha</span><input name="senha2" type="password" autocomplete="new-password" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <button class="btn" type="submit" data-t="signupB">Criar conta</button>
-      </form>
-      <div class="links">
-        <button type="button" data-go="entrar" data-t="toLogin">Já tenho conta</button>
-      </div>
-    </section>
-
-    <!-- esqueci a senha -->
-    <section data-view="esqueci" hidden>
-      <h1 data-t="forgotT">Esqueci a senha</h1>
-      <p class="lead" data-t="forgotP">Mandamos um link para o seu e-mail. Ele vale por 1 hora.</p>
-      <form id="f-esqueci" novalidate>
-        <label><span data-t="login">E-mail ou usuário</span><input name="login" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <p class="msg ok" role="status" hidden data-t="forgotOk">Se esse e-mail tiver conta, o link está a caminho. Olhe também o spam.</p>
-        <button class="btn" type="submit" data-t="forgotB">Mandar link</button>
-      </form>
-      <div class="links">
-        <button type="button" data-go="entrar" data-t="toLogin">Voltar para entrar</button>
-      </div>
-    </section>
-
-    <!-- redefinir (link do e-mail) -->
-    <section data-view="redefinir" hidden>
-      <h1 data-t="resetT">Senha nova</h1>
-      <p class="lead" data-t="resetP">Escolha a senha nova. As sessões abertas em outros lugares serão encerradas.</p>
-      <form id="f-redefinir" novalidate>
-        <label><span data-t="pass">Senha</span><input name="senha" type="password" autocomplete="new-password" minlength="8" required>
-          <span class="hint" data-t="passHint">Pelo menos 8 caracteres.</span></label>
-        <label><span data-t="pass2">Repita a senha</span><input name="senha2" type="password" autocomplete="new-password" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <button class="btn" type="submit" data-t="resetB">Salvar senha</button>
-      </form>
-    </section>
-
-    <!-- criar personagem -->
-    <section data-view="personagem" hidden>
-      <div class="hero"><img src="img/icone.png" alt="" width="64" height="64" style="padding:0">
-        <div><h1 data-t="charT">Quem renasce?</h1></div></div>
-      <p class="lead" data-t="charP">Dê um nome a quem vai atravessar o arco. É assim que o jogo vai te chamar, e não dá para trocar depois.</p>
-      <form id="f-personagem" novalidate>
-        <label><span data-t="name">Nome do personagem</span><input name="nome" type="text" autocomplete="nickname" minlength="3" maxlength="16" required spellcheck="false">
-          <span class="hint" data-t="nameHint">3 a 16 letras ou números. Pode ter espaço e hífen.</span></label>
-        <p class="msg err" role="alert" hidden></p>
-        <button class="btn" type="submit" data-t="charB">Criar personagem</button>
-      </form>
-      <div class="links">
-        <button type="button" data-sair data-t="logout">Sair da conta</button>
-      </div>
-    </section>
-
-    <!-- tudo pronto -->
-    <section data-view="pronto" hidden>
-      <div class="hero"><img src="img/icone.png" alt="" width="64" height="64" style="padding:0">
-        <p class="who"><span id="nome"></span><small id="email"></small></p></div>
-      <p class="lead" data-t="readyP">A cinza lembra de você. Seu progresso fica salvo na conta.</p>
-      <a class="btn" href="/jogar/" data-t="play">Jogar</a>
-      <nav class="menu">
-        <a id="meu-perfil" href="perfil.html" data-t="myProfile">Meu perfil</a>
-        <a href="ranking.html" data-t="ranking">Ranking</a>
-        <button type="button" data-go="feedback" data-t="toFeedback">Enviar bug ou sugestão</button>
-        <button type="button" data-go="trocar" data-t="toChange">Trocar senha</button>
-        <button type="button" data-go="excluir" data-t="toDelete">Excluir minha conta</button>
+  <div id="painel" hidden>
+    <div class="faixa"><div class="wrap">
+      <div class="dono"><img id="figura" src="img/skins/andarilho.png" alt="" width="58" height="80">
+        <div><h1 id="nome"></h1><p id="quem"></p></div></div>
+    </div></div>
+    <div class="wrap corpo painel">
+      <nav class="abas" aria-label="Conta / Account">
+        <a href="#resumo" data-pt="Resumo" data-en="Overview">Resumo</a>
+        <a href="#compras" data-pt="Compras" data-en="Purchases">Compras</a>
+        <a href="#seguranca" data-pt="Segurança" data-en="Security">Segurança</a>
+        <a href="#dados" data-pt="Seus dados" data-en="Your data">Seus dados</a>
+        <a href="#ajuda" data-pt="Ajuda" data-en="Help">Ajuda</a>
+        <button class="linkish" type="button" data-sair data-pt="Sair da conta" data-en="Sign out">Sair da conta</button>
       </nav>
-      <div class="links">
-        <a href="/" data-t="home">Página inicial</a>
-        <button type="button" data-sair data-t="logout">Sair da conta</button>
+      <div>
+        <section data-aba="resumo">
+          <h2 data-pt="Resumo" data-en="Overview">Resumo</h2>
+          <p id="salvo"></p>
+          <dl class="stats" id="stats"></dl>
+          <div class="mais">
+            <a class="btn quiet" id="meu-perfil" href="perfil.html" data-pt="Ver meu perfil público" data-en="See my public profile">Ver meu perfil público</a>
+            <a class="btn quiet" id="admin" href="admin.html" hidden data-pt="Painel do jogo" data-en="Game dashboard">Painel do jogo</a>
+          </div>
+        </section>
+
+        <section data-aba="compras" hidden>
+          <h2 data-pt="Compras" data-en="Purchases">Compras</h2>
+          <p data-pt="O que você comprou vale no navegador e no jogo para Windows. Dá para pedir o dinheiro de volta em até 7 dias." data-en="What you bought works in the browser and in the Windows game. You can ask for a refund within 7 days.">O que você comprou vale no navegador e no jogo para Windows. Dá para pedir o dinheiro de volta em até 7 dias.</p>
+          <ul class="lista" id="pedidos"></ul>
+          <div id="sem-compras" hidden><p data-pt="Você ainda não comprou nada." data-en="You haven't bought anything yet.">Você ainda não comprou nada.</p><a class="btn quiet" href="loja.html" data-pt="Ver a loja" data-en="See the store">Ver a loja</a></div>
+        </section>
+
+        <section data-aba="seguranca" hidden>
+          <h2 data-pt="Segurança" data-en="Security">Segurança</h2>
+          <h3 data-pt="Aparelhos conectados" data-en="Connected devices">Aparelhos conectados</h3>
+          <p data-pt="Não reconhece algum? Desconecte e troque a senha." data-en="Don't recognise one? Sign it out and change your password.">Não reconhece algum? Desconecte e troque a senha.</p>
+          <p class="msg err" id="aparelhos-msg" role="alert" hidden></p>
+          <ul class="lista" id="aparelhos"></ul>
+          <div class="mais"><button class="btn quiet" type="button" id="sair-todos" hidden data-pt="Sair de todos os outros" data-en="Sign out everywhere else">Sair de todos os outros</button></div>
+
+          <div class="sep">
+            <h3 data-pt="Trocar a senha" data-en="Change password">Trocar a senha</h3>
+            <p class="hint" data-pt="Os outros aparelhos vão precisar entrar de novo." data-en="Other devices will have to sign in again.">Os outros aparelhos vão precisar entrar de novo.</p>
+        <form id="f-trocar" novalidate>
+          <label><span data-pt="Senha atual" data-en="Current password">Senha atual</span><input name="senha" type="password" autocomplete="current-password" required></label>
+          <label><span data-pt="Senha nova" data-en="New password">Senha nova</span><input name="nova" type="password" autocomplete="new-password" required><span class="hint" data-pt="Pelo menos 8 caracteres." data-en="At least 8 characters.">Pelo menos 8 caracteres.</span></label>
+          <p class="msg err" role="alert" hidden></p>
+          <p class="msg ok" role="status" hidden data-pt="Senha trocada." data-en="Password changed.">Senha trocada.</p>
+          <div><button class="btn" type="submit" data-pt="Salvar senha" data-en="Save password">Salvar senha</button></div>
+        </form>
+          </div>
+          <div class="sep">
+            <h3 data-pt="Trocar o e-mail" data-en="Change email">Trocar o e-mail</h3>
+            <p><span data-pt="E-mail atual:" data-en="Current email:">E-mail atual:</span> <b id="email-atual"></b></p>
+            <p class="msg" id="email-novo" role="status" hidden></p>
+            <p id="email-off" hidden data-pt="A troca de e-mail está fora do ar. Se precisar, mande uma mensagem em Ajuda." data-en="Changing the email is unavailable right now. If you need it, send a message under Help.">A troca de e-mail está fora do ar. Se precisar, mande uma mensagem em Ajuda.</p>
+        <form id="f-email" novalidate>
+          <label><span data-pt="E-mail novo" data-en="New email">E-mail novo</span><input name="email" type="email" autocomplete="email" required></label>
+          <label><span data-pt="Senha atual" data-en="Current password">Senha atual</span><input name="senha" type="password" autocomplete="current-password" required></label>
+          <p class="msg err" role="alert" hidden></p>
+          <div><button class="btn" type="submit" data-pt="Mandar link de confirmação" data-en="Send confirmation link">Mandar link de confirmação</button></div>
+        </form>
+          </div>
+          <div class="sep">
+            <h3 data-pt="Trocar o nome de usuário" data-en="Change username">Trocar o nome de usuário</h3>
+            <p class="hint" data-pt="É o nome que você usa para entrar. O nome do personagem continua o mesmo." data-en="It's the name you sign in with. Your character's name stays the same.">É o nome que você usa para entrar. O nome do personagem continua o mesmo.</p>
+        <form id="f-usuario" novalidate>
+          <label><span data-pt="Nome de usuário" data-en="Username">Nome de usuário</span><input name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
+          <label><span data-pt="Senha atual" data-en="Current password">Senha atual</span><input name="senha" type="password" autocomplete="current-password" required></label>
+          <p class="msg err" role="alert" hidden></p>
+          <p class="msg ok" role="status" hidden data-pt="Nome de usuário trocado." data-en="Username changed.">Nome de usuário trocado.</p>
+          <div><button class="btn" type="submit" data-pt="Salvar usuário" data-en="Save username">Salvar usuário</button></div>
+        </form>
+          </div>
+        </section>
+
+        <section data-aba="dados" hidden>
+          <h2 data-pt="Seus dados" data-en="Your data">Seus dados</h2>
+          <p><span data-pt="Um arquivo com tudo o que guardamos da sua conta: progresso, partidas, compras e mensagens." data-en="A file with everything we keep about your account: progress, runs, purchases and messages.">Um arquivo com tudo o que guardamos da sua conta: progresso, partidas, compras e mensagens.</span> <a href="privacidade.html" data-pt="Como usamos isso" data-en="How we use it">Como usamos isso</a></p>
+          <a class="btn quiet" href="/api/conta/dados" download data-pt="Baixar meus dados" data-en="Download my data">Baixar meus dados</a>
+          <div class="sep perigo">
+            <h3 data-pt="Excluir a conta" data-en="Delete account">Excluir a conta</h3>
+            <p data-pt="Apaga para sempre a conta, o personagem, o progresso, os itens comprados e o lugar no ranking. Não dá para desfazer." data-en="Permanently erases your account, character, progress, purchased items and leaderboard spot. It can't be undone.">Apaga para sempre a conta, o personagem, o progresso, os itens comprados e o lugar no ranking. Não dá para desfazer.</p>
+        <form id="f-excluir" novalidate>
+          <label><span data-pt="Senha atual" data-en="Current password">Senha atual</span><input name="senha" type="password" autocomplete="current-password" required></label>
+          <p class="msg err" role="alert" hidden></p>
+          <div><button class="btn danger" type="submit" data-pt="Excluir para sempre" data-en="Delete forever">Excluir para sempre</button></div>
+        </form>
+          </div>
+        </section>
+
+        <section data-aba="ajuda" hidden>
+          <h2 data-pt="Bug ou sugestão" data-en="Bug or suggestion">Bug ou sugestão</h2>
+          <p data-pt="Conte o que aconteceu ou o que você mudaria. Tudo é lido." data-en="Tell us what happened or what you'd change. Everything gets read.">Conte o que aconteceu ou o que você mudaria. Tudo é lido.</p>
+        <form id="f-feedback" novalidate>
+          <label><span data-pt="Tipo" data-en="Type">Tipo</span><select name="tipo"><option value="bug" data-pt="Bug" data-en="Bug">Bug</option><option value="ideia" data-pt="Sugestão" data-en="Suggestion">Sugestão</option><option value="outro" data-pt="Outro" data-en="Other">Outro</option></select></label>
+          <label><span data-pt="Mensagem" data-en="Message">Mensagem</span><textarea name="texto" maxlength="4000" required></textarea></label>
+          <p class="msg err" role="alert" hidden></p>
+          <p class="msg ok" role="status" hidden data-pt="Recebido. Obrigado!" data-en="Got it. Thank you!">Recebido. Obrigado!</p>
+          <div><button class="btn" type="submit" data-pt="Enviar" data-en="Send">Enviar</button></div>
+        </form>
+        </section>
       </div>
-    </section>
-
-    <!-- bug ou sugestão -->
-    <section data-view="feedback" hidden>
-      <h1 data-t="fbT">Bug ou sugestão</h1>
-      <p class="lead" data-t="fbP">Conte o que aconteceu ou o que você mudaria. Tudo é lido.</p>
-      <form id="f-feedback" novalidate>
-        <label><span data-t="fbKind">Tipo</span>
-          <select name="tipo"><option value="bug" data-t="fbBug">Bug</option><option value="ideia" data-t="fbIdea">Sugestão</option><option value="outro" data-t="fbOther">Outro</option></select></label>
-        <label><span data-t="fbText">Mensagem</span><textarea name="texto" maxlength="4000" required></textarea></label>
-        <p class="msg err" role="alert" hidden></p>
-        <p class="msg ok" role="status" hidden data-t="fbOk">Recebido. Obrigado!</p>
-        <button class="btn" type="submit" data-t="fbB">Enviar</button>
-      </form>
-      <div class="links"><button type="button" data-go="pronto" data-t="back">Voltar</button></div>
-    </section>
-
-    <!-- trocar senha -->
-    <section data-view="trocar" hidden>
-      <h1 data-t="chT">Trocar senha</h1>
-      <p class="lead" data-t="chP">As sessões abertas em outros lugares serão encerradas.</p>
-      <form id="f-trocar" novalidate>
-        <label><span data-t="curPass">Senha atual</span><input name="atual" type="password" autocomplete="current-password" required></label>
-        <label><span data-t="newPass">Senha nova</span><input name="senha" type="password" autocomplete="new-password" minlength="8" required>
-          <span class="hint" data-t="passHint">Pelo menos 8 caracteres.</span></label>
-        <label><span data-t="pass2">Repita a senha</span><input name="senha2" type="password" autocomplete="new-password" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <p class="msg ok" role="status" hidden data-t="chOk">Senha trocada.</p>
-        <button class="btn" type="submit" data-t="resetB">Salvar senha</button>
-      </form>
-      <div class="links"><button type="button" data-go="pronto" data-t="back">Voltar</button></div>
-    </section>
-
-    <!-- excluir conta -->
-    <section data-view="excluir" hidden>
-      <h1 data-t="delT">Excluir conta</h1>
-      <p class="lead" data-t="delP">Isto apaga para sempre a conta, o personagem, o progresso e o lugar no ranking. Não dá para desfazer.</p>
-      <form id="f-excluir" novalidate>
-        <label><span data-t="curPass">Senha atual</span><input name="senha" type="password" autocomplete="current-password" required></label>
-        <p class="msg err" role="alert" hidden></p>
-        <button class="btn danger" type="submit" data-t="delB">Excluir para sempre</button>
-      </form>
-      <div class="links"><button type="button" data-go="pronto" data-t="back">Voltar</button></div>
-    </section>
-
-    <section data-view="excluida" hidden>
-      <h1 data-t="goneT">Conta excluída</h1>
-      <p class="lead" data-t="goneP">Tudo foi apagado. Se um dia quiser voltar, a Beira continua lá.</p>
-      <a class="btn ghost" href="/" data-t="home">Página inicial</a>
-    </section>
+    </div>
   </div>
 </main>
-
-<footer><a href="/" data-t="home">Página inicial</a><a href="wiki.html">Wiki</a></footer>
-
-<script>
-  if (location.hostname === "www.moksha.com.br") location.replace("https://moksha.com.br" + location.pathname + location.search + location.hash);
-  const T = {
-    pt: {
-      loading: "Carregando…", email: "E-mail", login: "E-mail ou usuário", user: "Nome de usuário",
-      userHint: "3 a 20 letras sem acento, números, ponto, hífen ou sublinhado. Serve para entrar.", pass: "Senha", pass2: "Repita a senha", passHint: "Pelo menos 8 caracteres.",
-      loginT: "Entrar", loginP: "Volte para a Beira.", loginB: "Entrar", toSignup: "Criar conta", toForgot: "Esqueci a senha",
-      signupT: "Criar conta", signupP: "Grátis. Seu progresso fica salvo na conta e você continua de qualquer navegador.", signupB: "Criar conta", toLogin: "Já tenho conta",
-      forgotT: "Esqueci a senha", forgotP: "Digite seu e-mail ou usuário: mandamos um link para o e-mail da conta. Ele vale por 1 hora.", forgotB: "Mandar link",
-      forgotOk: "Se esse e-mail tiver conta, o link está a caminho. Olhe também o spam.",
-      resetT: "Senha nova", resetP: "Escolha a senha nova. As sessões abertas em outros lugares serão encerradas.", resetB: "Salvar senha",
-      charT: "Quem renasce?", charP: "Dê um nome a quem vai atravessar o arco. É assim que o jogo vai te chamar, e não dá para trocar depois.",
-      name: "Nome do personagem", nameHint: "3 a 16 letras ou números. Pode ter espaço e hífen.", charB: "Criar personagem",
-      readyP: "A cinza lembra de você. Seu progresso fica salvo na conta.", play: "Jogar", home: "Página inicial", logout: "Sair da conta",
-      myProfile: "Meu perfil", ranking: "Ranking", toFeedback: "Enviar bug ou sugestão", toChange: "Trocar senha", toDelete: "Excluir minha conta", back: "Voltar",
-      fbT: "Bug ou sugestão", fbP: "Conte o que aconteceu ou o que você mudaria. Tudo é lido.", fbKind: "Tipo", fbBug: "Bug", fbIdea: "Sugestão", fbOther: "Outro",
-      fbText: "Mensagem", fbOk: "Recebido. Obrigado!", fbB: "Enviar",
-      chT: "Trocar senha", chP: "As sessões abertas em outros lugares serão encerradas.", curPass: "Senha atual", newPass: "Senha nova", chOk: "Senha trocada.",
-      delT: "Excluir conta", delP: "Isto apaga para sempre a conta, o personagem, o progresso e o lugar no ranking. Não dá para desfazer.", delB: "Excluir para sempre",
-      goneT: "Conta excluída", goneP: "Tudo foi apagado. Se um dia quiser voltar, a Beira continua lá.",
-      e: {
-        senha_atual_errada: "Senha atual errada.", texto_curto: "Escreva um pouco mais (pelo menos 5 letras).",
-        email_invalido: "Esse e-mail não parece certo.", senha_curta: "A senha precisa de pelo menos 8 caracteres.",
-        senha_longa: "Senha longa demais.", senhas_diferentes: "As duas senhas não são iguais.",
-        email_em_uso: "Já existe uma conta com esse e-mail. Entre ou use \"Esqueci a senha\".",
-        login_invalido: "E-mail/usuário ou senha errados.",
-        usuario_invalido: "Usuário: 3 a 20 letras sem acento, números, ponto, hífen ou sublinhado (começa e termina com letra ou número).",
-        usuario_em_uso: "Esse nome de usuário já tem dono. Tente outro.", usuario_curto: "Pelo menos 3 caracteres.", nome_curto: "Pelo menos 3 letras.", muitas_tentativas: "Muitas tentativas. Espere alguns minutos e tente de novo.",
-        nome_invalido: "Use de 3 a 16 letras ou números (espaço e hífen podem, mas não no começo nem no fim).",
-        nome_em_uso: "Esse nome já tem dono. Tente outro.", link_expirado: "Esse link venceu ou já foi usado. Peça outro em \"Esqueci a senha\".",
-        sem_sessao: "Sua sessão acabou. Entre de novo.", rede: "Não deu para falar com o servidor. Confira sua internet.",
-        origem_invalida: "Abra o site pelo endereço moksha.com.br e tente de novo.",
-        livre: "✓ Disponível", conferindo: "Conferindo…",
-        email_em_uso_campo: "Esse e-mail já tem conta. Entre com ele ou use \"Esqueci a senha\".",
-        outro: "Algo deu errado. Tente de novo.",
-      },
-    },
-    en: {
-      loading: "Loading…", email: "Email", login: "Email or username", user: "Username",
-      userHint: "3 to 20 letters (no accents), numbers, dot, hyphen or underscore. Used to sign in.", pass: "Password", pass2: "Repeat password", passHint: "At least 8 characters.",
-      loginT: "Sign in", loginP: "Return to the Brink.", loginB: "Sign in", toSignup: "Create account", toForgot: "Forgot password",
-      signupT: "Create account", signupP: "Free. Your progress is saved to your account, so you can continue from any browser.", signupB: "Create account", toLogin: "I already have an account",
-      forgotT: "Forgot password", forgotP: "Type your email or username: we'll send a link to the account's email. It works for 1 hour.", forgotB: "Send link",
-      forgotOk: "If that email has an account, the link is on its way. Check your spam folder too.",
-      resetT: "New password", resetP: "Choose a new password. Sessions open elsewhere will be signed out.", resetB: "Save password",
-      charT: "Who is reborn?", charP: "Name the one who will cross the arch. The game will call you by it, and it can't be changed later.",
-      name: "Character name", nameHint: "3 to 16 letters or numbers. Spaces and hyphens are fine.", charB: "Create character",
-      readyP: "The ash remembers you. Your progress is saved to your account.", play: "Play", home: "Home", logout: "Sign out",
-      myProfile: "My profile", ranking: "Leaderboard", toFeedback: "Send a bug or suggestion", toChange: "Change password", toDelete: "Delete my account", back: "Back",
-      fbT: "Bug or suggestion", fbP: "Tell us what happened or what you'd change. Everything gets read.", fbKind: "Type", fbBug: "Bug", fbIdea: "Suggestion", fbOther: "Other",
-      fbText: "Message", fbOk: "Got it. Thank you!", fbB: "Send",
-      chT: "Change password", chP: "Sessions open elsewhere will be signed out.", curPass: "Current password", newPass: "New password", chOk: "Password changed.",
-      delT: "Delete account", delP: "This permanently erases your account, character, progress and leaderboard spot. It can't be undone.", delB: "Delete forever",
-      goneT: "Account deleted", goneP: "Everything was erased. If you ever want to come back, the Brink is still there.",
-      e: {
-        senha_atual_errada: "Wrong current password.", texto_curto: "Write a bit more (at least 5 letters).",
-        email_invalido: "That email doesn't look right.", senha_curta: "The password needs at least 8 characters.",
-        senha_longa: "Password too long.", senhas_diferentes: "The two passwords don't match.",
-        email_em_uso: "An account with that email already exists. Sign in or use \"Forgot password\".",
-        login_invalido: "Wrong email/username or password.",
-        usuario_invalido: "Username: 3 to 20 letters (no accents), numbers, dot, hyphen or underscore (start and end with a letter or number).",
-        origem_invalida: "Open the site at moksha.com.br and try again.",
-        livre: "✓ Available", conferindo: "Checking…",
-        email_em_uso_campo: "That email already has an account. Sign in or use \"Forgot password\".",
-        usuario_em_uso: "That username is taken. Try another.", usuario_curto: "At least 3 characters.", nome_curto: "At least 3 letters.", muitas_tentativas: "Too many attempts. Wait a few minutes and try again.",
-        nome_invalido: "Use 3 to 16 letters or numbers (spaces and hyphens are fine, but not at the start or end).",
-        nome_em_uso: "That name is taken. Try another.", link_expirado: "That link expired or was already used. Ask for a new one under \"Forgot password\".",
-        sem_sessao: "Your session ended. Sign in again.", rede: "Couldn't reach the server. Check your connection.",
-        outro: "Something went wrong. Try again.",
-      },
-    },
-  };
-
-  let lang = "pt";
-  try { lang = localStorage.getItem("moksha-lang") || ((navigator.language || "").toLowerCase().startsWith("pt") ? "pt" : "en"); } catch (e) {}
-  function setLang(l) {
-    lang = T[l] ? l : "pt";
-    document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
-    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[lang][el.dataset.t]; });
-    document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
-    document.title = "MOKSHA · " + (lang === "pt" ? "Conta" : "Account");
-    try { localStorage.setItem("moksha-lang", lang); } catch (e) {}
-  }
-  document.querySelectorAll("[data-set-lang]").forEach(b => b.addEventListener("click", () => setLang(b.dataset.setLang)));
-  setLang(lang);
-
-  // para onde ir depois de entrar: só caminhos deste site
-  const params = new URLSearchParams(location.search);
-  const raw = params.get("volta") || "";
-  const volta = /^\/(?!\/)[\w\-./]*$/.test(raw) ? raw : "";
-  let resetToken = "";
-  const m = location.hash.match(/^#redefinir=([\w-]+)$/);
-  if (m) { resetToken = m[1]; history.replaceState(null, "", location.pathname + location.search); }
-  // conta.html#feedback (vem do jogo e da página de privacidade), #trocar, #excluir
-  let wanted = m ? "" : location.hash.slice(1);
-
-  function show(view) {
-    document.getElementById("loading").hidden = true;
-    document.querySelectorAll("[data-view]").forEach(s => { s.hidden = s.dataset.view !== view; });
-    document.querySelectorAll("[data-view] .msg").forEach(x => { x.hidden = true; });
-    const first = document.querySelector(`[data-view="${view}"] input`);
-    if (first && matchMedia("(pointer: fine)").matches) first.focus();
-  }
-  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
-
-  async function api(method, path, body) {
-    let r;
-    try {
-      r = await fetch(path, { method, credentials: "same-origin",
-        headers: body ? { "Content-Type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
-    } catch (e) { return { ok: false, erro: "rede" }; }
-    let data = {};
-    try { data = await r.json(); } catch (e) {}
-    return { ok: r.ok, status: r.status, ...data };
-  }
-
-  function errorText(code) { return T[lang].e[code] || T[lang].e.outro; }
-
-  // qual campo cada erro aponta (fica vermelho e recebe o foco)
-  const FIELD = { email_invalido: "email", email_em_uso: "email", usuario_invalido: "usuario", usuario_em_uso: "usuario",
-    senha_curta: "senha", senha_longa: "senha", senhas_diferentes: "senha2", nome_invalido: "nome", nome_em_uso: "nome" };
-  // Aviso embaixo do campo (vermelho = corrigir; verde = ok). Fica no próprio label.
-  function fieldMsg(input, text, ok) {
-    let m = input.parentElement.querySelector(".field-msg");
-    if (!m) {
-      m = document.createElement("span");
-      m.className = "field-msg";
-      m.id = "fm-" + input.form.id + "-" + input.name;
-      m.setAttribute("aria-live", "polite");
-      input.after(m);
-      input.setAttribute("aria-describedby", m.id);
-    }
-    m.textContent = text || "";
-    m.classList.toggle("ok", Boolean(ok));
-    m.hidden = !text;
-    if (text && !ok) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
-  }
-
-  function fail(form, code) {
-    const box = form.querySelector(".msg.err");
-    const input = FIELD[code] && form.querySelector(`[name="${FIELD[code]}"]`);
-    if (input) {
-      // o aviso vai para o campo; o quadro de baixo fica livre para o que não é de campo nenhum
-      box.hidden = true;
-      fieldMsg(input, errorText(code === "email_em_uso" ? "email_em_uso_campo" : code));
-      input.focus();
-      return;
-    }
-    box.textContent = errorText(code);
-    box.hidden = false;
-  }
-
-  // Usuário e nome do personagem: confere formato e se está livre enquanto digita
-  function liveCheck(input, kind, clean) {
-    let timer = 0, seq = 0;
-    input.addEventListener("input", () => {
-      clearTimeout(timer);
-      const v = clean(input.value);
-      if (!v) { fieldMsg(input, ""); return; }
-      const mine = ++seq;
-      timer = setTimeout(async () => {
-        if (kind === "usuario" && !USER_OK.test(v)) { fieldMsg(input, errorText(v.length < 3 ? "usuario_curto" : "usuario_invalido")); return; }
-        if (kind === "nome" && (v.length < 3)) { fieldMsg(input, errorText("nome_curto")); return; }
-        fieldMsg(input, errorText("conferindo"), true);
-        const r = await api("GET", "/api/disponivel?" + kind + "=" + encodeURIComponent(v));
-        if (mine !== seq) return;           // a pessoa já digitou outra coisa
-        if (!r.ok) { fieldMsg(input, ""); return; }
-        if (r.livre) fieldMsg(input, errorText("livre"), true);
-        else fieldMsg(input, errorText(r.erro));
-      }, 450);
-    });
-  }
-
-  // Usuário: tira acento e troca espaço por _ enquanto digita (era o erro mais comum no cadastro)
-  const USER_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{1,18}[A-Za-z0-9]$/;
-  function cleanUser(v) {
-    return v.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "_").replace(/[^A-Za-z0-9._-]/g, "").slice(0, 20);
-  }
-  document.querySelectorAll('input[name="usuario"]').forEach(inp => inp.addEventListener("input", () => {
-    const c = cleanUser(inp.value);
-    if (c !== inp.value) inp.value = c;
-  }));
-  liveCheck(document.querySelector('#f-criar input[name="usuario"]'), "usuario", v => v.trim());
-  liveCheck(document.querySelector('#f-personagem input[name="nome"]'), "nome", v => v.normalize("NFC").replace(/\s+/g, " ").trim());
-  // mexeu no campo: some o aviso vermelho dele (os de usuário e nome o liveCheck cuida)
-  document.querySelectorAll("form input").forEach(inp => {
-    if (inp.name === "usuario" || inp.name === "nome") return;
-    inp.addEventListener("input", () => { if (inp.getAttribute("aria-invalid")) fieldMsg(inp, ""); });
-  });
-
-  function busy(form, on) {
-    const b = form.querySelector("button[type=submit]");
-    b.disabled = on;
-  }
-
-  function after(me) {
-    if (!me.nome) return show("personagem");
-    if (volta) return location.replace(volta);
-    document.getElementById("nome").textContent = me.nome;
-    document.getElementById("email").textContent = (me.usuario ? "@" + me.usuario + " · " : "") + (me.email || "");
-    document.getElementById("meu-perfil").href = "perfil.html?nome=" + encodeURIComponent(me.nome);
-    show(wanted && ["feedback", "trocar", "excluir"].includes(wanted) ? wanted : "pronto");
-    wanted = "";
-  }
-
-  function wire(id, handler) {
-    const form = document.getElementById(id);
-    form.addEventListener("submit", async ev => {
-      ev.preventDefault();
-      form.querySelector(".msg.err").hidden = true;
-      busy(form, true);
-      try { await handler(form, Object.fromEntries(new FormData(form))); }
-      finally { busy(form, false); }
-    });
-  }
-
-  wire("f-entrar", async (form, v) => {
-    const r = await api("POST", "/api/entrar", { login: v.login, senha: v.senha });
-    if (!r.ok) return fail(form, r.erro);
-    refresh();
-  });
-
-  wire("f-criar", async (form, v) => {
-    v.email = v.email.trim();
-    v.usuario = cleanUser(v.usuario.trim()).replace(/^[._-]+|[._-]+$/g, "");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail(form, "email_invalido");
-    if (!USER_OK.test(v.usuario)) return fail(form, "usuario_invalido");
-    if (v.senha.length < 8) return fail(form, "senha_curta");
-    if (v.senha !== v.senha2) return fail(form, "senhas_diferentes");
-    const r = await api("POST", "/api/cadastro", { email: v.email, usuario: v.usuario, senha: v.senha });
-    if (!r.ok) return fail(form, r.erro);
-    show("personagem");
-  });
-
-  wire("f-esqueci", async (form, v) => {
-    const r = await api("POST", "/api/esqueci", { login: v.login });
-    if (!r.ok) return fail(form, r.erro);
-    form.querySelector(".msg.ok").hidden = false;
-  });
-
-  wire("f-redefinir", async (form, v) => {
-    if (v.senha.length < 8) return fail(form, "senha_curta");
-    if (v.senha !== v.senha2) return fail(form, "senhas_diferentes");
-    const r = await api("POST", "/api/redefinir", { token: resetToken, senha: v.senha });
-    if (!r.ok) return fail(form, r.erro);
-    refresh();
-  });
-
-  wire("f-personagem", async (form, v) => {
-    const r = await api("POST", "/api/personagem", { nome: v.nome });
-    if (r.status === 401) return show("entrar");
-    if (!r.ok && r.erro !== "ja_tem_personagem") return fail(form, r.erro);
-    refresh();
-  });
-
-  wire("f-feedback", async (form, v) => {
-    const info = `${navigator.userAgent.slice(0, 200)} · ${innerWidth}x${innerHeight}`;
-    const r = await api("POST", "/api/feedback", { tipo: v.tipo, texto: v.texto, info });
-    if (!r.ok) return fail(form, r.erro);
-    form.reset();
-    form.querySelector(".msg.ok").hidden = false;
-  });
-
-  wire("f-trocar", async (form, v) => {
-    if (v.senha.length < 8) return fail(form, "senha_curta");
-    if (v.senha !== v.senha2) return fail(form, "senhas_diferentes");
-    const r = await api("POST", "/api/trocar-senha", { atual: v.atual, nova: v.senha });
-    if (!r.ok) return fail(form, r.erro);
-    form.reset();
-    form.querySelector(".msg.ok").hidden = false;
-  });
-
-  wire("f-excluir", async (form, v) => {
-    const r = await api("POST", "/api/excluir-conta", { senha: v.senha });
-    if (!r.ok) return fail(form, r.erro);
-    show("excluida");
-  });
-
-  document.querySelectorAll("[data-sair]").forEach(b => b.addEventListener("click", async () => {
-    await api("POST", "/api/sair", {});
-    show("entrar");
-  }));
-
-  async function refresh() {
-    const me = await api("GET", "/api/me");
-    if (!me.ok) { show("entrar"); fail(document.getElementById("f-entrar"), me.erro || "rede"); return; }
-    if (!me.logado) return show(params.get("modo") === "criar" ? "criar" : "entrar");
-    after(me);
-  }
-
-  if (resetToken) show("redefinir"); else refresh();
-</script>
+<script src="conta.js"></script>
 </body>
 </html>
