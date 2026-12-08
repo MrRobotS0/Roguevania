@@ -158,22 +158,33 @@ function sameSiteWrite(req) {
   return !origin || origin === SITE || origin === SITE.replace("://", "://www.");
 }
 
+// "Chrome · Windows": guardamos só isto, não o texto inteiro que o navegador manda
+function deviceName(ua) {
+  const t = String(ua || "");
+  const app = /Godot/i.test(t) ? "MOKSHA" : /Edg\//.test(t) ? "Edge" : /OPR\//.test(t) ? "Opera" : /SamsungBrowser/.test(t) ? "Samsung Internet"
+    : /Firefox|FxiOS/.test(t) ? "Firefox" : /Chrome|CriOS/.test(t) ? "Chrome" : /Safari/.test(t) ? "Safari" : "";
+  const os = /Android/.test(t) ? "Android" : /iPhone|iPad/.test(t) ? "iOS" : /Windows/.test(t) ? "Windows" : /Mac OS/.test(t) ? "macOS" : /Linux|X11/.test(t) ? "Linux" : "";
+  return [app, os].filter(Boolean).join(" · ");
+}
+
 async function currentUser(req) {
   const token = cookies(req)[COOKIE];
   if (!token || token.length > 100) return null;
   const { rows } = await pool.query(
-    `SELECT u.id, u.email, u.username, c.name
+    `SELECT u.id, u.email, u.username, c.name, s.pid, s.seen_at < now() - interval '10 minutes' AS stale
        FROM sessions s JOIN users u ON u.id = s.user_id
        LEFT JOIN characters c ON c.user_id = u.id
       WHERE s.token_hash = $1 AND s.expires_at > now()`, [sha256(token)]);
+  // "visto por último" com folga de 10 minutos: não grava a cada pedido
+  if (rows[0] && rows[0].stale) pool.query(`UPDATE sessions SET seen_at = now() WHERE pid = $1`, [rows[0].pid]).catch(() => {});
   return rows[0] || null;
 }
 
-async function startSession(res, userId, status, body) {
+async function startSession(req, res, userId, status, body) {
   const token = newToken();
   await pool.query(
-    `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))`,
-    [sha256(token), userId, SESSION_DAYS]);
+    `INSERT INTO sessions (token_hash, user_id, expires_at, agent) VALUES ($1, $2, now() + make_interval(days => $3), $4)`,
+    [sha256(token), userId, SESSION_DAYS, deviceName(req.headers["user-agent"])]);
   send(res, status, body, { "Set-Cookie": sessionCookie(token, SESSION_DAYS * 86400) });
 }
 
@@ -189,20 +200,20 @@ if (process.env.SMTP_HOST) {
   });
 }
 
+async function sendMail(to, subject, text) {
+  await mailer.sendMail({ from: process.env.MAIL_FROM || "MOKSHA <nao-responda@moksha.com.br>", to, subject, text });
+}
+
 async function sendReset(email, link) {
   if (!mailer) {
     // sem SMTP configurado o link só aparece no log (journalctl -u moksha-api)
     console.log(`[redefinir senha] SMTP não configurado. Link para ${email}: ${link}`);
     return;
   }
-  await mailer.sendMail({
-    from: process.env.MAIL_FROM || "MOKSHA <nao-responda@moksha.com.br>",
-    to: email,
-    subject: "MOKSHA: redefinir sua senha",
-    text: `Alguém (talvez você) pediu para redefinir a senha da sua conta no MOKSHA.\n\n` +
-      `Para criar uma senha nova, abra este link em até ${RESET_MINUTES} minutos:\n${link}\n\n` +
-      `Se não foi você, ignore este e-mail: sua senha continua a mesma.`,
-  });
+  await sendMail(email, "MOKSHA: redefinir sua senha",
+    `Alguém (talvez você) pediu para redefinir a senha da sua conta no MOKSHA.\n\n` +
+    `Para criar uma senha nova, abra este link em até ${RESET_MINUTES} minutos:\n${link}\n\n` +
+    `Se não foi você, ignore este e-mail: sua senha continua a mesma.`);
 }
 
 // --- rotas --------------------------------------------------------------------------
@@ -239,7 +250,7 @@ const routes = {
       if (e.code === "23505") return fail(res, 409, String(e.constraint).includes("username") ? "usuario_em_uso" : "email_em_uso");
       throw e;
     }
-    await startSession(res, rows[0].id, 201, { ok: true, nome: null });
+    await startSession(req, res, rows[0].id, 201, { ok: true, nome: null });
   },
 
   "POST /api/entrar": async (req, res) => {
@@ -250,7 +261,7 @@ const routes = {
     const u = await findAccount(login);
     const ok = await checkPassword(String(b.senha || ""), u ? u.pass_hash : DUMMY_HASH);
     if (!u || !ok) return fail(res, 401, "login_invalido");
-    await startSession(res, u.id, 200, { ok: true, nome: u.name || null });
+    await startSession(req, res, u.id, 200, { ok: true, nome: u.name || null });
   },
 
   "POST /api/sair": async (req, res) => {
@@ -333,7 +344,7 @@ const routes = {
     // senha nova derruba as sessões abertas em outros lugares
     await pool.query(`DELETE FROM sessions WHERE user_id = $1`, [uid]);
     const { rows: c } = await pool.query(`SELECT name FROM characters WHERE user_id = $1`, [uid]);
-    await startSession(res, uid, 200, { ok: true, nome: c[0] ? c[0].name : null });
+    await startSession(req, res, uid, 200, { ok: true, nome: c[0] ? c[0].name : null });
   },
 };
 
@@ -374,6 +385,125 @@ routes["POST /api/trocar-senha"] = async (req, res) => {
   const token = cookies(req)[COOKIE];
   await pool.query(`DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2`, [u.id, sha256(token)]);
   send(res, 200, { ok: true });
+};
+
+// tudo o que a página de conta mostra, de uma vez
+routes["GET /api/conta"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  const [acc, sess, compras, troca] = await Promise.all([
+    pool.query(`SELECT u.created_at AS desde, s.updated_at AS salvo_em, s.data->>'skin' AS aparencia, (s.data->>'runs')::int AS partidas,
+        (s.data->>'wins')::int AS vitorias, (s.data->>'best_wave')::int AS melhor_wave, (s.data->'stats'->>'time')::float AS tempo_jogado
+        FROM users u LEFT JOIN saves s ON s.user_id = u.id WHERE u.id = $1`, [u.id]),
+    pool.query(`SELECT pid, agent, created_at, seen_at FROM sessions WHERE user_id = $1 AND expires_at > now() ORDER BY seen_at DESC LIMIT 30`, [u.id]),
+    orders(u.id),
+    pool.query(`SELECT email FROM email_changes WHERE user_id = $1 AND used_at IS NULL AND expires_at > now() ORDER BY expires_at DESC LIMIT 1`, [u.id]),
+  ]);
+  send(res, 200, {
+    email: u.email, usuario: u.username || null, nome: u.name || null, ...acc.rows[0],
+    admin: ADMINS.includes(u.email), email_ativo: Boolean(mailer), email_novo: troca.rows[0] ? troca.rows[0].email : null,
+    sessoes: sess.rows.map(s => ({ id: Number(s.pid), aparelho: s.agent, desde: s.created_at, visto: s.seen_at, atual: s.pid === u.pid })),
+    compras, tem: (await ownedSkins(u.id)).length,
+  });
+};
+
+// mudar usuário ou e-mail pede a senha: quem achou o computador aberto não leva a conta
+async function confirmPassword(req, res, u, senha) {
+  if (limited("conf:" + u.id, 10, 60 * 60_000)) { fail(res, 429, "muitas_tentativas"); return false; }
+  const { rows } = await pool.query(`SELECT pass_hash FROM users WHERE id = $1`, [u.id]);
+  if (rows[0] && await checkPassword(String(senha || ""), rows[0].pass_hash)) return true;
+  fail(res, 401, "senha_atual_errada");
+  return false;
+}
+
+routes["POST /api/conta/usuario"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  const b = await readJson(req);
+  const username = cleanUsername(b.usuario);
+  if (!username) return fail(res, 400, "usuario_invalido");
+  if (!(await confirmPassword(req, res, u, b.senha))) return;
+  try { await pool.query(`UPDATE users SET username = $1 WHERE id = $2`, [username, u.id]); }
+  catch (e) { if (e.code === "23505") return fail(res, 409, "usuario_em_uso"); throw e; }
+  send(res, 200, { ok: true, usuario: username });
+};
+
+routes["POST /api/conta/email"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  if (!mailer) return fail(res, 503, "email_indisponivel");
+  const b = await readJson(req);
+  const email = cleanEmail(b.email);
+  if (!email || email === u.email) return fail(res, 400, "email_invalido");
+  if (!(await confirmPassword(req, res, u, b.senha))) return;
+  if (limited("mail:" + u.id, 5, 60 * 60_000)) return fail(res, 429, "muitas_tentativas");
+  const { rowCount } = await pool.query(`SELECT 1 FROM users WHERE email = $1`, [email]);
+  if (rowCount) return fail(res, 409, "email_em_uso");
+  const token = newToken();
+  // só o último link vale
+  await pool.query(`DELETE FROM email_changes WHERE user_id = $1`, [u.id]);
+  await pool.query(`INSERT INTO email_changes (token_hash, user_id, email, expires_at) VALUES ($1, $2, $3, now() + make_interval(mins => $4))`,
+    [sha256(token), u.id, email, RESET_MINUTES]);
+  try {
+    await sendMail(email, "MOKSHA: confirme seu e-mail novo",
+      `A conta ${u.username || u.name || ""} do MOKSHA pediu para usar este e-mail.\n\n` +
+      `Para confirmar, abra este link em até ${RESET_MINUTES} minutos:\n${SITE}/conta.html#email=${token}\n\n` +
+      `Se não foi você, ignore este e-mail: nada muda.`);
+  } catch (e) {
+    console.error("e-mail falhou:", e.message);
+    await pool.query(`DELETE FROM email_changes WHERE user_id = $1`, [u.id]);
+    return fail(res, 502, "email_falhou");
+  }
+  send(res, 200, { ok: true, email_novo: email });
+};
+
+routes["POST /api/conta/email/confirmar"] = async (req, res) => {
+  const b = await readJson(req);
+  if (limited("mailc:" + ip(req), 20, 60 * 60_000)) return fail(res, 429, "muitas_tentativas");
+  const { rows } = await pool.query(
+    `UPDATE email_changes SET used_at = now() WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+      RETURNING user_id, email, (SELECT email FROM users WHERE id = user_id) AS antigo`, [sha256(String(b.token || ""))]);
+  if (!rows[0]) return fail(res, 400, "link_expirado");
+  try { await pool.query(`UPDATE users SET email = $1 WHERE id = $2`, [rows[0].email, rows[0].user_id]); }
+  catch (e) { if (e.code === "23505") return fail(res, 409, "email_em_uso"); throw e; }
+  // links de senha mandados para o endereço antigo deixam de valer
+  await pool.query(`DELETE FROM password_resets WHERE user_id = $1`, [rows[0].user_id]);
+  send(res, 200, { ok: true, email: rows[0].email });
+  if (mailer) sendMail(rows[0].antigo, "MOKSHA: o e-mail da sua conta mudou",
+    `O e-mail da sua conta no MOKSHA foi trocado e este endereço não serve mais para entrar.\n\n` +
+    `Se não foi você, alguém entrou na sua conta: avise em github.com/MrRobotS0/Roguevania/issues (sem colocar dados pessoais lá).`).catch(e => console.error("e-mail falhou:", e.message));
+};
+
+// sai de um aparelho (id) ou de todos os outros (sem id); o atual continua
+routes["POST /api/conta/desconectar"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  const b = await readJson(req);
+  if (b.id !== undefined && !Number.isSafeInteger(b.id)) return fail(res, 400, "pedido_invalido");
+  const { rowCount } = await pool.query(`DELETE FROM sessions WHERE user_id = $1 AND pid <> $2 AND ($3::bigint IS NULL OR pid = $3)`,
+    [u.id, u.pid, b.id === undefined ? null : b.id]);
+  send(res, 200, { ok: true, encerradas: rowCount });
+};
+
+// LGPD: cópia de tudo o que guardamos da conta (menos senha e tokens)
+routes["GET /api/conta/dados"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  if (limited("dados:" + u.id, 10, 60 * 60_000)) return fail(res, 429, "muitas_tentativas");
+  const all = async sql => (await pool.query(sql, [u.id])).rows;
+  const [conta] = await all(`SELECT u.email, u.username AS usuario, u.created_at AS criada_em, c.name AS personagem, c.created_at AS personagem_criado_em
+      FROM users u LEFT JOIN characters c ON c.user_id = u.id WHERE u.id = $1`);
+  const [progresso] = await all(`SELECT data AS dados, updated_at AS salvo_em FROM saves WHERE user_id = $1`);
+  const corpo = {
+    gerado_em: new Date().toISOString(), conta, progresso: progresso || null, compras: await orders(u.id),
+    partidas: await all(`SELECT created_at AS em, data AS resumo FROM runs WHERE user_id = $1 ORDER BY id`),
+    aberturas_do_jogo: (await all(`SELECT at FROM openings WHERE user_id = $1 ORDER BY id`)).map(r => r.at),
+    mensagens: await all(`SELECT created_at AS em, kind AS tipo, text AS texto, info FROM feedback WHERE user_id = $1 ORDER BY id`),
+    aparelhos: await all(`SELECT agent AS aparelho, created_at AS desde, seen_at AS visto FROM sessions WHERE user_id = $1 ORDER BY pid`),
+  };
+  res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store",
+    "Content-Disposition": 'attachment; filename="moksha-meus-dados.json"' });
+  res.end(JSON.stringify(corpo, null, 2));
 };
 
 // LGPD: apaga conta, personagem, saves, partidas e sessões (ON DELETE CASCADE)
@@ -470,12 +600,14 @@ routes["POST /api/feedback"] = async (req, res) => {
   const info = String(b.info || "").slice(0, 500);
   await pool.query(`INSERT INTO feedback (user_id, kind, text, info) VALUES ($1, $2, $3, $4)`, [u.id, tipo, texto, info]);
   send(res, 201, { ok: true });
-  if (process.env.DISCORD_WEBHOOK) {
-    const content = `**${tipo.toUpperCase()}** de **${u.name || u.email}**\n${texto}`.slice(0, 1900);
-    fetch(process.env.DISCORD_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) }).catch(e => console.error("discord:", e.message));
-  }
+  discord(`**${tipo.toUpperCase()}** de **${u.name || u.email}**\n${texto}`);
 };
+
+function discord(content) {
+  if (!process.env.DISCORD_WEBHOOK) return;
+  fetch(process.env.DISCORD_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ content: content.slice(0, 1900), allowed_mentions: { parse: [] } }) }).catch(e => console.error("discord:", e.message));
+}
 
 // --- painel do dono (e-mails em ADMIN_EMAILS) -----------------------------------------
 
@@ -572,11 +704,25 @@ const MP_API = "https://api.mercadopago.com";
 // o apoio usa o preço de valor livre. A conta do Stripe é dividida com outro site: tudo que
 // é nosso leva metadata app=moksha, e o resto é ignorado.
 const ST_KEY = process.env.STRIPE_SECRET_KEY || "";
+const ST_API = process.env.STRIPE_API || "https://api.stripe.com/v1";   // só os testes trocam
 const ST_HOOK = process.env.STRIPE_WEBHOOK_SECRET || "";
 const ST_PRODUCT = process.env.STRIPE_PRODUCT || "prod_VeuT1gQAqv8rQ0";
 const ST_PRICE_FREE = process.env.STRIPE_PRICE_APOIO || "price_1UdbIxH9yAgBXFNg6AWBPO7j";
 const GATEWAY = ST_KEY ? "stripe" : (MP_TOKEN ? "mp" : "");
 const vendavel = i => !i.oculto && (!i.livre || GATEWAY === "stripe");
+
+const REFUND_DAYS = 7;   // direito de arrependimento (CDC, art. 49)
+
+// pedidos da conta, do mais novo para o mais velho (os que nem chegaram a ser pagos ficam de fora depois de um dia)
+async function orders(userId) {
+  const { rows } = await pool.query(`SELECT id, item, amount_cents, status, created_at, refund_asked_at, mp_payment = 'presente' AS presente,
+      (status = 'aprovado' AND amount_cents > 0 AND refund_asked_at IS NULL AND updated_at > now() - make_interval(days => $2)) AS pode_reembolso
+      FROM purchases WHERE user_id = $1 AND (status IN ('aprovado', 'estornado') OR created_at > now() - interval '1 day')
+      ORDER BY id DESC LIMIT 100`, [userId, REFUND_DAYS]);
+  return rows.map(r => ({ pedido: Number(r.id), item: r.item, pt: (LOJA[r.item] || {}).pt || r.item, en: (LOJA[r.item] || {}).en || r.item,
+    centavos: r.amount_cents, situacao: r.status, em: r.created_at, presente: Boolean(r.presente),
+    reembolso_pedido_em: r.refund_asked_at, pode_reembolso: r.pode_reembolso }));
+}
 
 // aparências que a conta tem (pedidos aprovados)
 async function ownedSkins(userId) {
@@ -608,7 +754,7 @@ function stForm(obj, prefix = "", out = new URLSearchParams()) {
 }
 
 async function stripe(method, path, body) {
-  const r = await fetch("https://api.stripe.com/v1" + path, {
+  const r = await fetch(ST_API + path, {
     method, headers: { Authorization: `Bearer ${ST_KEY}`, "Content-Type": "application/x-www-form-urlencoded",
       ...(method === "POST" ? { "Idempotency-Key": crypto.randomUUID() } : {}) },
     body: body ? stForm(body).toString() : undefined,
@@ -630,11 +776,30 @@ function stripeSigned(raw, header) {
   return sigs.some(s => s.length === want.length && crypto.timingSafeEqual(Buffer.from(s), want));
 }
 
+// Meios de pagamento ligados na conta do Stripe: a loja só anuncia o que funciona.
+// Pergunta de hora em hora; se o Stripe não responder, fica só o cartão.
+const MEIOS = ["pix", "card", "apple_pay", "google_pay", "boleto"];
+let meios = { em: 0, lista: ["card"] };
+async function paymentMethods() {
+  if (GATEWAY === "mp") return ["pix", "card"];
+  if (GATEWAY !== "stripe") return [];
+  if (Date.now() - meios.em > 3600_000) {
+    meios.em = Date.now();
+    try {
+      const r = await stripe("GET", "/payment_method_configurations?limit=100");
+      const c = (r.data || []).find(x => x.is_default && !x.application) || {};
+      const on = MEIOS.filter(m => c[m] && c[m].available && (c[m].display_preference || {}).value === "on");
+      meios.lista = on.length ? on : ["card"];
+    } catch (e) { console.error("[loja] meios de pagamento:", e.message); }
+  }
+  return meios.lista;
+}
+
 routes["GET /api/loja"] = async (req, res) => {
   const u = await currentUser(req);
   const itens = Object.entries(LOJA).filter(([, i]) => vendavel(i))
     .map(([id, i]) => ({ id, tipo: i.tipo, pt: i.pt, en: i.en, centavos: i.centavos, livre: Boolean(i.livre), conteudo: i.conteudo }));
-  send(res, 200, { itens, aberta: Boolean(GATEWAY), pagamento: GATEWAY, logado: Boolean(u), nome: u ? u.name : null,
+  send(res, 200, { itens, aberta: Boolean(GATEWAY), pagamento: GATEWAY, meios: await paymentMethods(), logado: Boolean(u), nome: u ? u.name : null,
     tem: u ? await ownedSkins(u.id) : [] });
 };
 
@@ -672,7 +837,7 @@ routes["POST /api/loja/comprar"] = async (req, res) => {
         ? (en ? "Thank you! You choose the amount. Support does not unlock items." : "Obrigado! Você escolhe o valor. O apoio não libera itens.")
         : (en ? `${nome}: cosmetic only, it changes looks and nothing else.` : `${nome}: item cosmético, só muda o visual.`) } },
       locale: en ? "en" : "pt-BR",
-      success_url: volta, cancel_url: volta,
+      success_url: volta, cancel_url: volta + "&cancelado=1",
     });
     await pool.query(`UPDATE purchases SET gw_ref = $1 WHERE id = $2`, [s.id, id]);
     return send(res, 201, { ok: true, pedido: Number(id), url: s.url });
@@ -710,7 +875,48 @@ routes["GET /api/loja/pedido"] = async (req, res) => {
     for (const p of (busca && busca.results) || []) await applyPayment(p);
     ({ rows } = await pool.query(`SELECT id, item, status FROM purchases WHERE id = $1`, [id]));
   }
-  send(res, 200, { pedido: Number(rows[0].id), item: rows[0].item, situacao: rows[0].status });
+  // o jogo só conhece "recusado": a desistência vai como recusado + cancelado
+  const cancelado = rows[0].status === "cancelado";
+  send(res, 200, { pedido: Number(rows[0].id), item: rows[0].item, situacao: cancelado ? "recusado" : rows[0].status, cancelado });
+};
+
+// desistiu na página do Stripe e voltou: fecha o pedido (e a página de pagamento, para ninguém pagar depois sem querer)
+routes["POST /api/loja/cancelar"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  const b = await readJson(req);
+  if (!Number.isSafeInteger(b.pedido)) return fail(res, 400, "pedido_invalido");
+  const { rows } = await pool.query(`UPDATE purchases SET status = 'cancelado', updated_at = now()
+      WHERE id = $1 AND user_id = $2 AND status = 'pendente' AND gateway = 'stripe' RETURNING gw_ref`, [b.pedido, u.id]);
+  if (rows[0] && rows[0].gw_ref && ST_KEY) {
+    const ref = encodeURIComponent(rows[0].gw_ref);
+    // já tinha pago em outra aba: o Stripe não deixa fechar, e o pedido volta a valer
+    await stripe("POST", `/checkout/sessions/${ref}/expire`).catch(async () => {
+      const s = await stripe("GET", `/checkout/sessions/${ref}`).catch(() => null);
+      if (s) await applyStripeSession(s);
+      // Pix gerado e ainda não pago: continua esperando
+      if (s && s.status === "complete" && s.payment_status !== "paid")
+        await pool.query(`UPDATE purchases SET status = 'pendente' WHERE id = $1 AND status = 'cancelado'`, [b.pedido]);
+    });
+  }
+  send(res, 200, { ok: true });
+};
+
+// pedir o dinheiro de volta: fica marcado no pedido e aparece no painel; quem devolve é o dono, no Stripe
+routes["POST /api/loja/reembolso"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u) return fail(res, 401, "sem_sessao");
+  if (limited("reemb:" + u.id, 10, 60 * 60_000)) return fail(res, 429, "muitas_tentativas");
+  const b = await readJson(req);
+  if (!Number.isSafeInteger(b.pedido)) return fail(res, 400, "pedido_invalido");
+  const motivo = String(b.motivo || "").trim().slice(0, 1000);
+  const { rows } = await pool.query(`UPDATE purchases SET refund_asked_at = now(), refund_reason = $3
+      WHERE id = $1 AND user_id = $2 AND status = 'aprovado' AND amount_cents > 0 AND refund_asked_at IS NULL
+        AND updated_at > now() - make_interval(days => $4) RETURNING item, amount_cents`, [b.pedido, u.id, motivo, REFUND_DAYS]);
+  if (!rows[0]) return fail(res, 409, "reembolso_indisponivel");
+  console.log(`[loja] pedido ${b.pedido}: reembolso pedido`);
+  send(res, 200, { ok: true });
+  discord(`**REEMBOLSO** pedido #${b.pedido} (${rows[0].item}, R$ ${(rows[0].amount_cents / 100).toFixed(2)}) de **${u.name || u.email}**\n${motivo}`);
 };
 
 // o pagamento (vindo da API do Mercado Pago) muda o pedido
@@ -820,11 +1026,27 @@ routes["POST /api/admin/presentear"] = async (req, res) => {
 routes["GET /api/admin/vendas"] = async (req, res) => {
   const u = await currentUser(req);
   if (!u || !ADMINS.includes(u.email)) return fail(res, 403, "proibido");
-  const { rows } = await pool.query(`SELECT p.id, p.item, p.amount_cents AS centavos, p.status AS situacao, p.created_at AS em, c.name AS nome
-      FROM purchases p LEFT JOIN characters c USING (user_id) ORDER BY p.id DESC LIMIT 100`);
+  const { rows } = await pool.query(`SELECT p.id, p.item, p.amount_cents AS centavos, p.status AS situacao, p.created_at AS em, c.name AS nome,
+      p.gw_payment AS pagamento, p.refund_asked_at AS reembolso_em, p.refund_reason AS motivo
+      FROM purchases p LEFT JOIN characters c USING (user_id) ORDER BY (p.refund_asked_at IS NOT NULL AND p.status = 'aprovado') DESC, p.id DESC LIMIT 100`);
   const { rows: [tot] } = await pool.query(`SELECT coalesce(sum(amount_cents), 0)::int AS centavos, count(*)::int AS pedidos
       FROM purchases WHERE status = 'aprovado'`);
   send(res, 200, { total: tot, pedidos: rows });
+};
+
+// procurar uma conta (nome, usuário ou e-mail): para dar suporte
+routes["GET /api/admin/contas"] = async (req, res) => {
+  const u = await currentUser(req);
+  if (!u || !ADMINS.includes(u.email)) return fail(res, 403, "proibido");
+  const q = String(new URL(req.url, "http://x").searchParams.get("busca") || "").trim().slice(0, 100);
+  const like = "%" + q.replace(/[\\%_]/g, "\\$&") + "%";
+  const { rows } = await pool.query(`SELECT u.email, u.username AS usuario, u.created_at AS desde, c.name AS nome,
+        (SELECT max(at) FROM openings o WHERE o.user_id = u.id) AS jogou_em,
+        (SELECT count(*) FROM runs r WHERE r.user_id = u.id)::int AS partidas,
+        (SELECT count(*) FROM purchases p WHERE p.user_id = u.id AND p.status = 'aprovado')::int AS compras
+      FROM users u LEFT JOIN characters c ON c.user_id = u.id
+      WHERE c.name ILIKE $1 OR u.username ILIKE $1 OR u.email ILIKE $1 ORDER BY u.id DESC LIMIT 30`, [like]);
+  send(res, 200, { contas: rows });
 };
 
 const server = http.createServer(async (req, res) => {
@@ -847,6 +1069,7 @@ const server = http.createServer(async (req, res) => {
 // limpeza diária do que venceu
 setInterval(() => {
   pool.query(`DELETE FROM sessions WHERE expires_at < now()`).catch(() => {});
+  pool.query(`DELETE FROM email_changes WHERE expires_at < now() - interval '1 day'`).catch(() => {});
   pool.query(`DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'`).catch(() => {});
 }, 24 * 3600_000).unref();
 

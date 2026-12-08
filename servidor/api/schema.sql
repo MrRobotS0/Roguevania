@@ -87,3 +87,22 @@ ALTER TABLE purchases ADD COLUMN IF NOT EXISTS gateway text NOT NULL DEFAULT 'mp
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS gw_ref text;
 ALTER TABLE purchases ADD COLUMN IF NOT EXISTS gw_payment text;
 CREATE INDEX IF NOT EXISTS purchases_gw_payment ON purchases (gw_payment);
+
+-- aparelhos conectados (conta.html > Segurança). pid é o número que a página usa: o token nunca sai do servidor
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS pid bigserial;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS agent text NOT NULL DEFAULT '';
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS seen_at timestamptz NOT NULL DEFAULT now();
+
+-- troca de e-mail: só vale depois de abrir o link mandado para o endereço novo
+CREATE TABLE IF NOT EXISTS email_changes (
+  token_hash  text PRIMARY KEY,
+  user_id     bigint NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  email       text NOT NULL,
+  expires_at  timestamptz NOT NULL,
+  used_at     timestamptz
+);
+CREATE INDEX IF NOT EXISTS email_changes_user ON email_changes (user_id);
+
+-- pedido de reembolso: o dono devolve pelo Stripe, e o aviso do Stripe marca o pedido como estornado
+ALTER TABLE purchases ADD COLUMN IF NOT EXISTS refund_asked_at timestamptz;
+ALTER TABLE purchases ADD COLUMN IF NOT EXISTS refund_reason text;
