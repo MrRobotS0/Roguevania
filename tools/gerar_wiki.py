@@ -233,7 +233,7 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 
 
-def skin_figure(skin):
+def skin_figure(skin, name=None):
     meta = json.load(open(os.path.join(ROOT, "assets", "sprites", "hero_g.json")))
     sheet = Image.open(os.path.join(ROOT, "assets", "sprites", "hero_g.png")).convert("RGBA")
     w, h = meta["w"], meta["h"]
@@ -255,7 +255,7 @@ def skin_figure(skin):
                 px[x, y] = (round(nr * 255), round(ng * 255), round(nb * 255), a)
     fr = fr.resize((fr.width * 2, fr.height * 2), Image.NEAREST)
     os.makedirs(os.path.join(IMG, "skins"), exist_ok=True)
-    fr.save(os.path.join(IMG, "skins", skin["id"] + ".png"))
+    fr.save(os.path.join(IMG, "skins", (name or skin["id"]) + ".png"))
     return fr.size
 
 
@@ -308,6 +308,10 @@ def creature_text(script):
     return title, sheet, pt_title(title), en(title, "title"), BEST.get(title, "")
 
 
+# copia o endereço da ficha (wiki.html#i-xxx)
+ELO = ('<button type="button" class="elo" aria-label="Copiar link / Copy link"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" '
+       'shape-rendering="crispEdges" aria-hidden="true"><path d="M1 5h6v2H3v2h4v2H1zM9 5h6v6H9V9h4V7H9zM5 7h6v2H5z"/></svg></button>')
+
 ROLE = {"enemy": ("Inimigo", "Enemy"), "elite": ("Elite", "Elite"), "boss": ("Guardião", "Guardian")}
 
 
@@ -318,10 +322,13 @@ def creature_row(script, role, where=None, searchable=True):
     if where:
         place = '<span class="where">%s</span>' % " · ".join('<a href="#d-%s">%s</a>' % (d, dom_name(d)) for d in where)
         extra = " ".join(BIOMES[d]["title"] + " " + en(BIOMES[d]["title"], "title") for d in where)
-    attrs = ' data-q="%s" data-tags="%s"' % (norm(name, name_en, desc, en(title) if desc else "", ROLE[role][0], ROLE[role][1], extra), role) if searchable else ""
+    attrs = ' id="i-%s" data-q="%s" data-tags="%s"' % (script, norm(name, name_en, desc, en(title) if desc else "", ROLE[role][0], ROLE[role][1], extra), role) if searchable else ""
+    # dentro de um domínio, o nome leva à ficha no bestiário (ou entre os guardiões)
+    label = bi(name, name_en, "title")
+    label = label if searchable else '<a href="#i-%s">%s</a>' % (script, label)
     return ('<li class="creature"%s><div class="row"><div class="thumb">%s</div><div class="name">%s<span class="role">%s</span></div>'
             '%s%s</div></li>') % (
-        attrs, sprite(strip_of(sheet, role == "boss"), 64, 56, 2.0, name), bi(name, name_en, "title"), bi(*ROLE[role]),
+        attrs, sprite(strip_of(sheet, role == "boss"), 64, 56, 2.0, name), label, bi(*ROLE[role]) + (ELO if searchable else ""),
         '<p>%s</p>' % bi(desc) if desc else "", place)
 
 
@@ -448,15 +455,25 @@ def gear_rows(kind):
                 lab("Como obter", "How to get"), bi(get_pt, get_en)))
             tags = g.get("stat", "")
             q = norm(g["title"], title_en, what[0], what[1], st[0], st[1], lore)
-        out.append('<li data-q="%s" data-tags="%s"><details><summary class="row"><img src="img/icons/%s.png" width="48" height="48" alt="" loading="lazy">'
+        out.append('<li id="i-%s" data-q="%s" data-tags="%s"><details><summary class="row"><img src="img/icons/%s.png" width="48" height="48" alt="" loading="lazy">'
                    '<span class="name">%s</span><span class="meta">%s</span></summary><p class="more">%s</p></details></li>' % (
-                       q, tags, gid, bi(g["title"], title_en, "title"), cells, bi(lore)))
+                       gid, q, tags, gid, bi(g["title"], title_en, "title") + ELO, cells, bi(lore)))
     return "".join(out)
+
+
+def shop_colours(s):
+    """Cada cor de um manto da loja: a figura e o nome (site/dados/loja.json, lido por loja.js)."""
+    out = [{"pt": "Original", "en": "Original", "cor": s["cloak"], "img": s["id"]}]
+    for c in s["chromas"] if isinstance(s.get("chromas"), list) else []:
+        name = "%s-%s" % (s["id"], c["id"])
+        skin_figure(c, name)
+        out.append({"pt": c["title"], "en": en(c["title"], "title"), "cor": c["cloak"], "img": name})
+    return out
 
 
 def skin_rows():
     order = re.findall(r'"res://content/skins/(\w+)\.tres"', catalog)
-    out = []
+    out, shop = [], {}
     for sid in order:
         s = tres(os.path.join(ROOT, "content", "skins", sid + ".tres"))
         s["id"] = sid
@@ -466,15 +483,18 @@ def skin_rows():
         elif s.get("unlock") == "essence":
             how = bi("%d de essência" % s.get("cost", 0), "%d essence" % s.get("cost", 0))
         elif s.get("unlock") == "loja":
-            how = bi("Na loja do site", "In the website store")
+            how = '<a href="https://moksha.com.br/loja.html#item=manto:%s">%s</a>' % (sid, bi("Na loja", "In the store"))
+            shop[sid] = shop_colours(s)
         else:
             how = bi(s.get("feat_text", "").capitalize(), sentence(EN.get(s.get("feat_text", ""), s.get("feat_text", ""))))
         chromas = len(re.findall(r'"id": ', open(os.path.join(ROOT, "content", "skins", sid + ".tres"), encoding="utf-8").read().split("chromas = ")[-1]))
-        out.append('<li class="skin" data-q="%s"><div class="fig"><img src="img/skins/%s.png" width="%d" height="%d" alt="" loading="lazy"></div>'
+        out.append('<li class="skin" id="i-%s" data-q="%s"><div class="fig"><img src="img/skins/%s.png" width="%d" height="%d" alt="" loading="lazy"></div>'
                    '<div><b>%s</b><span>%s</span><em>%s</em></div></li>' % (
-                       norm(s["title"], en(s["title"], "title"), s.get("lore", "")), sid, w, h,
-                       bi(s["title"], en(s["title"], "title"), "title"), how,
+                       sid, norm(s["title"], en(s["title"], "title"), s.get("lore", "")), sid, w, h,
+                       bi(s["title"], en(s["title"], "title"), "title") + ELO, how,
                        bi("%d cromas" % chromas, "%d chromas" % chromas) if chromas else ""))
+    with open(os.path.join(SITE, "dados", "loja.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(shop, f, ensure_ascii=False, indent=1, sort_keys=True)
     return "".join(out)
 
 
@@ -531,10 +551,10 @@ def fate_rows(items, as_god):
 
 def boss_card(script, place_html, place_q, color):
     title, sheet, name, name_en, desc = creature_text(script)
-    return ('<article class="boss" data-q="%s" style="--c:%s"><div class="stage">%s</div><h3>%s</h3>'
+    return ('<article class="boss" id="i-%s" data-q="%s" style="--c:%s"><div class="stage">%s</div><h3>%s</h3>'
             '<div class="where">%s</div><p>%s</p></article>') % (
-        norm(name, name_en, desc, en(title) if desc else "", place_q), color,
-        sprite(strip_of(sheet, True), 220, 112, 1.0, name, live=True), bi(name, name_en, "title"), place_html, bi(desc) if desc else "")
+        script, norm(name, name_en, desc, en(title) if desc else "", place_q), color,
+        sprite(strip_of(sheet, True), 220, 112, 1.0, name, live=True), bi(name, name_en, "title") + ELO, place_html, bi(desc) if desc else "")
 
 
 def guardians():
@@ -634,12 +654,26 @@ def main():
             ("armas", "Armas", "Weapons", c["weap"], "Dano, crítico e como conseguir", "Damage, crits and how to get them"),
             ("habilidades", "Habilidades", "Skills", c["skill"], "O que fazem e quanto demoram a recarregar", "What they do and how long they recharge"),
             ("mutacoes", "Mutações", "Mutations", c["mut"], "Bônus do altar que valem até você morrer", "Altar bonuses that last until you die"),
+            ("aparencias", "Aparências", "Skins", c["skin"], "Como liberar cada uma", "How to unlock each one"),
             ("beira", "A Beira", "The Shore", None, "Onde você renasce e escolhe o que levar", "Where you are reborn and choose what to take"),
             ("modos", "Modos", "Modes", None, "Modo Waves e Desafio da Semana", "Waves Mode and Weekly Challenge"),
             ("progresso", "Progresso", "Progression", None, "O que fica para sempre e a dificuldade", "What you keep forever, and difficulty"),
             ("comandos", "Comandos", "Controls", None, "Teclado e controle", "Keyboard and gamepad")]
-    hub = "".join('<a href="#%s"><b>%s%s</b><span>%s</span></a>' % (
-        a, bi(p, e), "<i>%d</i>" % n if n else "", bi(dp, de)) for a, p, e, n, dp, de in hubs)
+    icon = lambda i: '<img src="img/icons/%s.png" width="64" height="64" alt="">' % i
+    beast = lambda n: sprite(n, 92, 92, 1.5)
+    # (figura, fundo, pés no chão)
+    art = {"dominios": ("", "carcosa", False), "guardioes": (beast("boss_fox"), "", True), "criaturas": (beast("enemy_wolf"), "", True),
+           "armas": (icon("espada_rei"), "", False), "habilidades": (icon("estrela_cadente"), "", False), "mutacoes": (icon("calice"), "", False),
+           "aparencias": ('<img src="img/skins/aurora.png" width="58" height="80" alt="">', "", True),
+           "beira": ('<img src="img/skins/andarilho.png" width="58" height="80" alt="">', "mar", True), "modos": (icon("frasco"), "", False),
+           "progresso": (icon("lanterna_caida"), "", False), "comandos": ("<kbd>J</kbd>", "", False)}
+
+    def figure(a):
+        inner, bg, floor = art[a]
+        return '<span class="fig%s"%s aria-hidden="true">%s</span>' % (" chao" if floor else "", ' style="--bgi:url(img/%s.png)"' % bg if bg else "", inner)
+
+    hub = "".join('<a href="#%s">%s<span class="d"><b>%s%s</b><span>%s</span></span></a>' % (
+        a, figure(a), bi(p, e), "<i>%d</i>" % n if n else "", bi(dp, de)) for a, p, e, n, dp, de in hubs)
     faq = "".join('<div><dt>%s</dt><dd>%s <a href="#%s">%s</a></dd></div>' % (bi(qp, qe), bi(ap, ae), link, bi(lp, le))
                   for qp, qe, ap, ae, link, lp, le in FAQ)
     domains = "".join(domain_section(i, b) for i, b in enumerate(ORDER))
@@ -656,6 +690,10 @@ def main():
                      PLUS_STORY=pages(PLUS_INTRO + PLUS_ENDING),
                      VERSION=version).items():
         page = page.replace("{{%s}}" % k, v)
+    ids = re.findall(r' id="([^"]+)"', page)
+    assert len(ids) == len(set(ids)), "endereço repetido: %s" % sorted({i for i in ids if ids.count(i) > 1})
+    lost = {h for h in re.findall(r'href="#([^"$]+)"', page)} - set(ids)
+    assert not lost, "link para ficha que não existe: %s" % lost
     open(os.path.join(SITE, "wiki.html"), "w", encoding="utf-8", newline="\n").write(page)
     print("wiki.html", len(page) // 1024, "KB ·", c, "criaturas", n_creatures)
 
